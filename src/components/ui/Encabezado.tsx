@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
 import { useRef, useState } from "react";
 import { DialogoCierreSesion } from "@/components/inicio-sesion/confirmacion-cierre-sesion/DialogoCierreSesion";
@@ -27,6 +27,16 @@ export const Encabezado = ({ onSolicitarCierreSesion }: EncabezadoProps) => {
     const cerrarSesion = useAutenticacionStore((sesion) => sesion.cerrarSesion);
     const cerrandoSesion = useAutenticacionStore((sesion) => sesion.cerrandoSesion);
     const router = useRouter();
+    const ruta = usePathname();
+    // Detecta si la ruta actual corresponde a un proyecto abierto (por ejemplo, "/proyecto/123")
+    const esProyectoAbierto = /^\/proyecto\/[^/]+$/.test(ruta)
+        && ruta !== "/proyecto/crear";
+    // Determina el título del contexto según la ruta actual
+    const tituloContexto = ruta === "/proyectos"
+        ? "Mis proyectos"
+        : esProyectoAbierto
+            ? "Nombre del proyecto"
+            : "";
     const [confirmacionAbierta, setConfirmacionAbierta] = useState(false);
     const [procesandoCierre, setProcesandoCierre] = useState(false);
     const cierreSolicitado = useRef(false);
@@ -60,10 +70,35 @@ export const Encabezado = ({ onSolicitarCierreSesion }: EncabezadoProps) => {
 
     return (
         <header className="flex h-16 shrink-0 items-center justify-between border-b border-borde bg-superficie px-6 sm:px-10">
-            <Link href="/proyectos" aria-label="Croma, mis proyectos" className="flex items-center gap-2.5 rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-principal">
-                <Image src="/icon.png" alt="" width={34} height={34} className="size-8 rounded-marca object-contain" />
-                <span className="text-destacado font-bold tracking-tight text-texto">Croma</span>
-            </Link>
+            <div className="flex min-w-0 items-center gap-4">
+                <Link
+                    href="/proyectos"
+                    aria-label="Croma, mis proyectos"
+                    className="flex shrink-0 items-center gap-2.5 rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-principal"
+                >
+                    <Image
+                        src="/icon.png"
+                        alt=""
+                        width={34}
+                        height={34}
+                        className="size-8 rounded-marca object-contain"
+                    />
+                    <span className="text-destacado font-bold tracking-tight text-texto">
+                        Croma
+                    </span>
+                </Link>
+
+                {tituloContexto && (
+                    <div className="flex min-w-0 items-center gap-4">
+                        <span aria-hidden="true" className="text-neutro-300">
+                            /
+                        </span>
+                        <span className="truncate text-etiqueta font-bold text-texto">
+                            {tituloContexto}
+                        </span>
+                    </div>
+                )}
+            </div>
 
             <DropdownMenu>
                 <DropdownMenuTrigger

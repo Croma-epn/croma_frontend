@@ -13,6 +13,8 @@ export const Modelador = () => {
         setPantallas((actuales) => cambios.applyTo(actuales));
     };
 
+    const [herramientasAbiertas, setHerramientasAbiertas] = useState(true);
+
     const [pantallas, setPantallas] = useState<NodoPantalla[]>([]);
 
     const agregarPantalla = (posicion?: NodoPantalla["position"]) => {
@@ -51,12 +53,16 @@ export const Modelador = () => {
     };
 
     return (
-        <main className="flex h-[calc(100dvh-4rem)] overflow-hidden">
-            <PanelHerramientas onAgregarPantalla={() => agregarPantalla()} />
+        <main className="relative h-[calc(100dvh-4rem)] overflow-hidden">
+            <PanelHerramientas
+                abierto={herramientasAbiertas}
+                onAlternar={() => setHerramientasAbiertas((actual) => !actual)}
+                onAgregarPantalla={() => agregarPantalla()}
+            />
 
             <section
                 aria-label="Lienzo de modelado"
-                className="min-w-0 flex-1"
+                className="h-full w-full"
             >
                 <Lienzo
                     pantallas={pantallas}
