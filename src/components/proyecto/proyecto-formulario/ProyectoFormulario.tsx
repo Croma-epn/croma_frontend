@@ -181,7 +181,7 @@ export const ProyectoFormulario = () => {
     return (
         <main className="flex flex-1 justify-center px-4 py-5 sm:px-6 sm:py-6">
             <section aria-labelledby="crear-proyecto-titulo" className="w-full max-w-170">
-                <h1 id="crear-proyecto-titulo" className={`mb-4 flex items-center justify-center gap-2.5 text-[clamp(25px,2.3vw,31px)] leading-[1.2] font-extrabold tracking-tighter text-texto ${fuenteTitulo.className}`}>
+                <h1 id="crear-proyecto-titulo" className={`mb-4 flex items-center justify-center gap-2.5 text-titulo leading-[1.2] font-extrabold tracking-tighter text-texto ${fuenteTitulo.className}`}>
                     <LuPlus aria-hidden="true" className="size-5.5 shrink-0 text-principal" />
                     Crear proyecto
                 </h1>

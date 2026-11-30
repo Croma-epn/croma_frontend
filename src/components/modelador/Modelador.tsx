@@ -53,7 +53,7 @@ export const Modelador = () => {
     };
 
     return (
-        <main className="relative h-[calc(100dvh-4rem)] overflow-hidden">
+        <main className="relative h-[calc(100dvh-var(--alto-encabezado))] overflow-hidden">
             <PanelHerramientas
                 abierto={herramientasAbiertas}
                 onAlternar={() => setHerramientasAbiertas((actual) => !actual)}

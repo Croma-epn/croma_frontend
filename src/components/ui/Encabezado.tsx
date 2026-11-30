@@ -69,27 +69,27 @@ export const Encabezado = ({ onSolicitarCierreSesion }: EncabezadoProps) => {
     const inicial = Array.from(usuario.nombre.trim())[0]?.toLocaleUpperCase("es") || "?";
 
     return (
-        <header className="flex h-16 shrink-0 items-center justify-between border-b border-borde bg-superficie px-6 sm:px-10">
-            <div className="flex min-w-0 items-center gap-4">
+        <header className="flex h-[var(--alto-encabezado)] shrink-0 items-center justify-between border-b border-borde bg-superficie px-[clamp(20px,3vw,40px)] max-[760px]:px-4">
+            <div className="flex min-w-0 items-center gap-3">
                 <Link
                     href="/proyectos"
                     aria-label="Croma, mis proyectos"
-                    className="flex shrink-0 items-center gap-2.5 rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-principal"
+                    className="flex shrink-0 items-center gap-2 rounded-control py-1 pr-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-principal"
                 >
                     <Image
                         src="/icon.png"
                         alt=""
-                        width={34}
-                        height={34}
-                        className="size-8 rounded-marca object-contain"
+                        width={28}
+                        height={28}
+                        className="size-7 rounded-lg object-contain"
                     />
-                    <span className="text-destacado font-bold tracking-tight text-texto">
+                    <span className="font-titulo text-destacado font-extrabold tracking-tight text-texto">
                         Croma
                     </span>
                 </Link>
 
                 {tituloContexto && (
-                    <div className="flex min-w-0 items-center gap-4">
+                    <div className="flex min-w-0 items-center gap-3">
                         <span aria-hidden="true" className="text-neutro-300">
                             /
                         </span>
@@ -103,7 +103,7 @@ export const Encabezado = ({ onSolicitarCierreSesion }: EncabezadoProps) => {
             <DropdownMenu>
                 <DropdownMenuTrigger
                     aria-label={`Abrir menú de ${usuario.nombre}`}
-                    className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-morado-200/30 bg-principal-suave text-etiqueta font-bold text-principal outline-none transition-[border-color,box-shadow] hover:border-morado-200 hover:ring-3 hover:ring-principal-suave focus-visible:border-morado-200 focus-visible:ring-3 focus-visible:ring-morado-200"
+                    className="flex size-8 cursor-pointer items-center justify-center rounded-full border border-neutro-200 bg-principal-suave text-nota font-bold text-principal outline-none transition-[border-color,box-shadow] hover:border-morado-200 hover:ring-3 hover:ring-principal-suave focus-visible:border-morado-200 focus-visible:ring-3 focus-visible:ring-morado-200"
                 >
                     <span aria-hidden="true">{inicial}</span>
                 </DropdownMenuTrigger>

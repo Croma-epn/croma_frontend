@@ -54,6 +54,8 @@
   --color-diagrama-fondo: #352756;
   --color-diagrama-borde: #655084;
   --color-diagrama-cabecera: #4b3a7a;
+  --color-portada-iniciales: #8768c9;
+  --background-image-portada-proyecto: linear-gradient(135deg, #efe9fb, #ded3f4);
   --text-micro: 10px;
   --text-nota: 11px;
   --text-etiqueta: 12px;
@@ -61,10 +63,11 @@
   --text-destacado: 16px;
   --text-subtitulo: 18px;
   --text-seccion: 20px;
-  --text-titulo: 29px;
+  --text-titulo: clamp(25px, 2.3vw, 31px);
+  --text-iniciales-proyecto: 34px;
   --radius-control: 10px;
   --radius-marca: 13px;
-  --radius-tarjeta: 15px;
+  --radius-tarjeta: 14px;
   --radius-modal: 18px;
   --font-weight-boton: 650;
   --shadow-boton: 0 3px 8px #37256222;
@@ -208,6 +211,7 @@
 }
 
 :root {
+  --alto-encabezado: 52px;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
