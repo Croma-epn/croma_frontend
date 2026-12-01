@@ -3,7 +3,7 @@ import { BotonProyecto } from "../boton-proyecto/BotonProyecto";
 import { EstadoVacioProyectos } from "../estado-vacio-proyectos/EstadoVacioProyectos";
 import { FilaProyecto } from "../fila-proyecto/FilaProyecto";
 
-export const ListaProyectos = ({ proyectos }: { proyectos: Proyecto[] }) => {
+export const ListaProyectos = ({ proyectos, busqueda }: { proyectos: Proyecto[]; busqueda?: string }) => {
     return (
         <div className="flex flex-col gap-4">
             <BotonProyecto vista="lista" />
@@ -12,7 +12,7 @@ export const ListaProyectos = ({ proyectos }: { proyectos: Proyecto[] }) => {
                 <FilaProyecto key={proyecto.id} proyecto={proyecto} />
             ))}
 
-            {proyectos.length === 0 && <EstadoVacioProyectos />}
+            {proyectos.length === 0 && <EstadoVacioProyectos busqueda={busqueda} />}
         </div>
     );
 };
