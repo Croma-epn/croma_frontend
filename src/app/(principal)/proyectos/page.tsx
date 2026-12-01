@@ -2,12 +2,19 @@
 
 import { GridProyecto } from '@/components/proyectos/grid-proyecto/GridProyecto';
 import { ListaProyectos } from '@/components/proyectos/lista-proyectos/ListaProyectos';
+import { guardarVistaProyectos, leerVistaProyectos, VistaProyectos } from '@/lib/vista-proyectos';
 import { proyectosSeed } from '@/seed/proyectos.seed';
 import { useState } from 'react';
 import { LuFolder, LuLayoutGrid, LuList } from 'react-icons/lu';
 
 export default function ProyectosPagina() {
-    const [vista, setVista] = useState<"tablero" | "lista">("tablero");
+    const [vista, setVista] = useState(leerVistaProyectos);
+
+    function cambiarVista(nuevaVista: VistaProyectos) {
+        setVista(nuevaVista);
+        guardarVistaProyectos(nuevaVista);
+    }
+
     const proyectos = proyectosSeed;
     const total = proyectos.length;
 
@@ -34,7 +41,7 @@ export default function ProyectosPagina() {
                         aria-label="Vista de tablero"
                         aria-pressed={vista === "tablero"}
                         className="grid size-8 cursor-pointer place-items-center rounded-lg text-texto-secundario hover:text-texto aria-pressed:bg-superficie aria-pressed:text-principal aria-pressed:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principal"
-                        onClick={() => setVista("tablero")}
+                        onClick={() => cambiarVista("tablero")}
                     >
                         <LuLayoutGrid aria-hidden="true" className="size-4" />
                     </button>
@@ -44,7 +51,7 @@ export default function ProyectosPagina() {
                         aria-label="Vista de lista"
                         aria-pressed={vista === "lista"}
                         className="grid size-8 cursor-pointer place-items-center rounded-lg text-texto-secundario hover:text-texto aria-pressed:bg-superficie aria-pressed:text-principal aria-pressed:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principal"
-                        onClick={() => setVista("lista")}
+                        onClick={() => cambiarVista("lista")}
                     >
                         <LuList aria-hidden="true" className="size-4" />
                     </button>

@@ -16,6 +16,7 @@ import {
 import type { CredencialesInicioSesion } from "@/interfaces/autenticacion/autenticacion";
 import type { Usuario } from "@/interfaces/usuario/usuario";
 import { useProyectoBorradorStore } from "../proyecto/proyecto-borrador.store";
+import { limpiarVistaProyectos } from "@/lib/vista-proyectos";
 
 type EstadoSesion =
     | "sin-comprobar"
@@ -94,6 +95,7 @@ export const useAutenticacionStore = create<AutenticacionStore>()((set, get) => 
                 if (resultado.ok) {
                     set({ usuario: resultado.usuario, estado: "autenticado", mensajeError: null });
                 } else if (resultado.motivo === "sin-sesion") {
+                    limpiarVistaProyectos();
                     set({ usuario: null, estado: "no-autenticado", mensajeError: null });
                 } else {
                     set({ usuario: null, estado: "error", mensajeError: resultado.mensaje ?? null });
@@ -113,6 +115,7 @@ export const useAutenticacionStore = create<AutenticacionStore>()((set, get) => 
                     const resultado = await solicitarCierreSesion();
                     if (resultado.ok) {
                         useProyectoBorradorStore.getState().limpiarBorrador(); // Limpia el borrador al cerrar sesión
+                        limpiarVistaProyectos(); // Limpia la vista de proyectos al cerrar sesión
 
                         set({ usuario: null, estado: "no-autenticado", mensajeError: null });
                     } else {
