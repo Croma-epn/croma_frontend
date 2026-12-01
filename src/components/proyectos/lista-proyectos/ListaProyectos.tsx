@@ -1,0 +1,18 @@
+import type { Proyecto } from "@/interfaces/proyecto/proyecto";
+import { BotonProyecto } from "../boton-proyecto/BotonProyecto";
+import { EstadoVacioProyectos } from "../estado-vacio-proyectos/EstadoVacioProyectos";
+import { FilaProyecto } from "../fila-proyecto/FilaProyecto";
+
+export const ListaProyectos = ({ proyectos }: { proyectos: Proyecto[] }) => {
+    return (
+        <div className="flex flex-col gap-4">
+            <BotonProyecto vista="lista" />
+
+            {proyectos.map((proyecto) => (
+                <FilaProyecto key={proyecto.id} proyecto={proyecto} />
+            ))}
+
+            {proyectos.length === 0 && <EstadoVacioProyectos />}
+        </div>
+    );
+};
