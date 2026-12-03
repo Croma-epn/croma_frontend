@@ -6,6 +6,7 @@ import { Lienzo } from "./lienzo/Lienzo";
 import { PanelHerramientas } from "./panel-herramientas/PanelHerramientas";
 import { useState } from "react";
 import { toast } from "../ui/toast";
+import { tokenNumero, tokenPx } from "@/lib/tokens";
 
 export const Modelador = () => {
 
@@ -24,10 +25,10 @@ export const Modelador = () => {
             const nuevaPantalla: NodoPantalla = {
                 id: `pantalla-${numero}`,
                 type: "pantalla",
-                // Posición inicial de la nueva pantalla en el lienzo
+                // Siguiente celda de la cuadrícula del prototipo (tokens lienzo-*). Con nodeOrigin [0.5, 0.5] la posición es el centro, por eso se suma media pantalla.
                 position: posicion ?? {
-                    x: 80 + ((numero - 1) % 3) * 290,
-                    y: 80 + Math.floor((numero - 1) / 3) * 120,
+                    x: tokenPx("lienzo-origen-x") + ((numero - 1) % tokenNumero("lienzo-columnas")) * (tokenPx("dominio-pantalla-ancho") + tokenPx("lienzo-separacion-pantallas")) + tokenPx("dominio-pantalla-ancho") / 2,
+                    y: tokenPx("lienzo-origen-y") + Math.floor((numero - 1) / tokenNumero("lienzo-columnas")) * tokenPx("lienzo-paso-vertical") + tokenPx("dominio-pantalla-alto-min") / 2,
                 },
                 data: {
                     codigo: `VC-${String(numero).padStart(2, "0")}`, // Código de la pantalla con formato VC-01, VC-02, etc
@@ -53,7 +54,7 @@ export const Modelador = () => {
     };
 
     return (
-        <main className="relative h-[calc(100dvh-4rem)] overflow-hidden">
+        <main className="relative [height:calc(100vh_-_var(--croma-alto-encabezado))] min-h-alto-espacio-trabajo-min overflow-hidden [animation:fadeIn_var(--croma-duracion-normal)_var(--croma-curva)]">
             <PanelHerramientas
                 abierto={herramientasAbiertas}
                 onAlternar={() => setHerramientasAbiertas((actual) => !actual)}
