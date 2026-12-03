@@ -1,26 +1,21 @@
 import { InicioSesionFormulario } from "@/components/inicio-sesion/inicio-sesion-formulario/InicioSesionFormulario";
 import { PanelInicio } from "@/components/panel-inicio/PanelInicio";
-import { fuenteTitulo } from "@/config/fuentes";
 import Link from "next/link";
 
 export default function InicioSesionPagina() {
     return (
-        <div className="grid min-h-dvh bg-superficie text-texto md:grid-cols-[0.9fr_1.1fr]">
+        <div className="grid h-screen [grid-template-columns:minmax(var(--croma-ancho-acceso-lateral),var(--croma-acceso-fraccion-lateral))_minmax(var(--croma-ancho-acceso-principal),var(--croma-acceso-fraccion-principal))] bg-superficie text-texto max-celular:[grid-template-columns:1fr]">
             <PanelInicio />
-            <main className="flex flex-col items-center justify-center px-6 py-8 sm:px-10">
-                <div className="w-full max-w-97.5">
-                    <h1 className={`mb-3 text-titulo leading-tight font-extrabold tracking-tighter ${fuenteTitulo.className}`}>Continúa tu trabajo</h1>
+            <main className="flex items-start justify-center overflow-auto [padding:clamp(var(--croma-relleno-3xl),var(--croma-relleno-acceso-superior-fluido),var(--croma-relleno-10xl))_var(--croma-relleno-3xl)_var(--croma-relleno-4xl)] max-celular:min-h-screen max-celular:px-relleno-2xl max-celular:pb-relleno-3xl">
+                <div className="[width:min(100%,var(--croma-ancho-formulario))] [animation:fadeUp_var(--croma-duracion-normal)_var(--croma-curva)_both]">
+                    <h1 className="my-margen-sm flex items-center gap-separacion-sm estilo-titulo-2xl tracking-titulo">Continúa tu trabajo</h1>
                     <InicioSesionFormulario />
+                    <p className="mt-margen-2xl text-center estilo-cuerpo-sm text-texto-secundario">
+                        ¿Todavía no tienes cuenta?{' '}
+                        <Link href="/autenticacion/registro" className="boton-texto">Crear una cuenta</Link>
+                    </p>
                 </div>
-                <p className="mt-5 text-center text-etiqueta text-texto-secundario">
-                    ¿Todavía no tienes cuenta?{' '}
-                    <Link href="/autenticacion/registro"
-                        className="font-bold text-principal"
-                    >Crear cuenta</Link>
-                </p>
             </main>
-
         </div>
-
     )
 }
