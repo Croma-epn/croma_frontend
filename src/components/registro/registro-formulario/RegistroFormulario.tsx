@@ -78,7 +78,7 @@ export const RegistroFormulario = () => {
     };
 
     return (
-        <form noValidate onSubmit={handleSubmit(onSubmit)} aria-busy={isSubmitting} className="flex flex-col gap-7">
+        <form noValidate onSubmit={handleSubmit(onSubmit)} aria-busy={isSubmitting} className="flex flex-col">
             <CampoFormulario
                 id="nombres" etiqueta="Nombre completo" icono={LuUser}
                 placeholder="Ej. Ana Pérez" autoComplete="name" maxLength={100}

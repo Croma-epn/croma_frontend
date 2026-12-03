@@ -21,8 +21,8 @@ export const TarjetaProyecto = ({ proyecto }: { proyecto: Proyecto }) => {
     const pantallas = proyecto.cantidad_pantallas === 1 ? "pantalla" : "pantallas";
 
     return (
-        <article className="flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-tarjeta border border-borde bg-superficie transition-[border-color,box-shadow] duration-150 hover:border-morado-200 hover:shadow-tarjeta">
-            <div className="relative grid h-23 shrink-0 place-items-center bg-portada-proyecto max-[760px]:h-32.5">
+        <article className="flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-tarjeta border border-borde bg-superficie [transition:border-color_var(--croma-duracion-rapida),box-shadow_var(--croma-duracion-rapida)] hover:border-borde-principal hover:shadow-elevada">
+            <div className="relative grid h-alto-portada shrink-0 place-items-center [background:var(--croma-fondo-portada)] max-celular:h-alto-portada-amplia">
                 {proyecto.portada ? (
                     <Image
                         src={proyecto.portada}
@@ -34,28 +34,28 @@ export const TarjetaProyecto = ({ proyecto }: { proyecto: Proyecto }) => {
                 ) : (
                     <span
                         aria-hidden="true"
-                        className="font-titulo text-iniciales-proyecto font-extrabold tracking-tighter text-portada-iniciales/55"
+                        className="text-portada-iniciales estilo-titulo-3xl tracking-titulo opacity-(--croma-opacidad-iniciales)"
                     >
                         {iniciales}
                     </span>
                 )}
             </div>
 
-            <div className="flex flex-1 flex-col px-4 pt-3 pb-4">
-                <h3 className="mb-2 font-titulo text-cuerpo font-extrabold tracking-tight wrap-anywhere">
+            <div className="flex flex-1 flex-col px-relleno-lg pt-relleno-md pb-relleno-lg">
+                <h3 className="mb-margen-sm estilo-titulo-md tracking-subtitulo wrap-anywhere">
                     {proyecto.nombre}
                 </h3>
 
-                <p className="line-clamp-2 text-nota leading-[1.7] text-texto-secundario">
+                <p className="line-clamp-(--croma-descripcion-lineas) estilo-parrafo-sm text-texto-secundario">
                     {proyecto.descripcion ||
                         "Sin descripción. Abre el proyecto para comenzar a modelar sus pantallas."}
                 </p>
 
-                <div className="mt-auto flex items-center justify-between gap-2 pt-4 text-nota text-texto-secundario">
+                <div className="mt-auto flex items-center justify-between gap-separacion-sm pt-relleno-lg estilo-cuerpo-sm text-texto-secundario">
                     <span>
                         Actualizado <time dateTime={proyecto.actualizado_en}>{fecha}</time>
                     </span>
-                    <span className="shrink-0 rounded-[6px] bg-fondo px-1.5 py-1 whitespace-nowrap">
+                    <span className="shrink-0 rounded-xs bg-fondo px-relleno-sm py-relleno-xs whitespace-nowrap">
                         {proyecto.cantidad_pantallas} {pantallas}
                     </span>
                 </div>

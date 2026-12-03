@@ -7,7 +7,6 @@ import { useForm, useWatch } from "react-hook-form";
 import { LuAlignLeft, LuArrowRight, LuFolder, LuImage, LuInfo, LuPlus } from "react-icons/lu";
 import { CampoFormulario } from "@/components/formulario/campo-formulario/CampoFormulario";
 import { BotonFormulario } from "@/components/formulario/boton-formulario/BotonFormulario";
-import { fuenteTitulo } from "@/config/fuentes";
 import { useProyectoBorradorStore } from "@/store/proyecto/proyecto-borrador.store";
 
 import { useRouter } from "next/navigation";
@@ -179,19 +178,21 @@ export const ProyectoFormulario = () => {
     };
 
     return (
-        <main className="flex flex-1 justify-center px-4 py-5 sm:px-6 sm:py-6">
-            <section aria-labelledby="crear-proyecto-titulo" className="w-full max-w-170">
-                <h1 id="crear-proyecto-titulo" className={`mb-4 flex items-center justify-center gap-2.5 text-titulo leading-[1.2] font-extrabold tracking-tighter text-texto ${fuenteTitulo.className}`}>
-                    <LuPlus aria-hidden="true" className="size-5.5 shrink-0 text-principal" />
+        <main className="mx-auto max-w-ancho-pagina [padding:var(--croma-relleno-2xl)_clamp(var(--croma-relleno-xl),var(--croma-relleno-pagina-fluido),var(--croma-relleno-4xl))_var(--croma-relleno-6xl)] [animation:fadeIn_var(--croma-duracion-normal)_var(--croma-curva)] max-celular:px-relleno-lg max-celular:pb-relleno-4xl">
+            <div className="mb-margen-lg flex flex-wrap items-center justify-center gap-separacion-xl">
+                <h1 id="crear-proyecto-titulo" className="my-margen-sm inline-flex items-center gap-separacion-sm estilo-titulo-2xl tracking-titulo">
+                    <LuPlus aria-hidden="true" className="size-icono-xl text-principal" />
                     Crear proyecto
                 </h1>
+            </div>
+            <section aria-labelledby="crear-proyecto-titulo" className="grid [grid-template-columns:minmax(0,var(--croma-ancho-formulario-amplio))] justify-center">
 
                 <form noValidate
                     onSubmit={(evento) => {
                         void handleSubmit(onSubmit)(evento);
                     }}
-                    aria-busy={isSubmitting} className="rounded-tarjeta border border-borde bg-superficie p-5 shadow-tarjeta sm:p-6">
-                    <div className="flex flex-col gap-7">
+                    aria-busy={isSubmitting} className="rounded-tarjeta border border-borde bg-superficie p-relleno-2xl max-celular:p-relleno-xl">
+                    <div>
                         <div>
                             <CampoFormulario
                                 id="nombre-proyecto"
@@ -224,59 +225,60 @@ export const ProyectoFormulario = () => {
                             icono={LuAlignLeft}
                             placeholder="¿Para qué sirve la aplicación y a quién está dirigida?"
                             multilinea
-                            rows={3}
                             maxLength={150}
                             contador={descripcion.length}
                             error={errors.descripcion?.message}
                             aviso={descripcion.length === 150 ? "Alcanzaste el máximo de 150 caracteres." : undefined}
                         />
 
-                        <div>
-                            <label htmlFor="portada-proyecto" className="mb-2 flex items-center gap-1.5 text-etiqueta font-bold text-neutro-700">
-                                <LuImage aria-hidden="true" className="size-4 shrink-0 text-principal" />
-                                Imagen de portada <span className="text-texto-secundario">(opcional)</span>
+                        <div className="mb-margen-2xs grid gap-separacion-sm">
+                            <label htmlFor="portada-proyecto" className="inline-flex items-center gap-separacion-sm estilo-etiqueta-sm text-texto-fuerte">
+                                <LuImage aria-hidden="true" className="size-icono-sm shrink-0 text-principal" />
+                                Imagen de portada <span className="font-semi text-texto-secundario">(opcional)</span>
                             </label>
-                            <div className="flex flex-wrap items-center gap-3.5">
-                                <div className="flex h-18 w-29.5 shrink-0 items-center justify-center overflow-hidden rounded-control border border-dashed border-borde bg-principal-palido">
+                            <div className="mt-margen-xs flex items-center gap-separacion-lg">
+                                <div className="relative grid h-(--croma-portada-vista-alto) w-(--croma-portada-vista-ancho) flex-none place-items-center overflow-hidden rounded-control border border-dashed border-borde-campo bg-fondo text-texto-tenue">
                                     {portada ? (
-                                        <Image src={portada.url} alt={`Vista previa de la portada: ${portada.archivo.name}`} width={118} height={72} unoptimized className="h-full w-full object-cover" />
+                                        <Image src={portada.url} alt={`Vista previa de la portada: ${portada.archivo.name}`} fill unoptimized className="object-cover" />
                                     ) : (
                                         <span role="img" aria-label="Sin imagen de portada">
-                                            <LuImage aria-hidden="true" className="size-6 text-morado-300" />
+                                            <LuImage aria-hidden="true" className="size-icono-xl" />
                                         </span>
                                     )}
                                 </div>
-                                <div>
+                                <div className="flex flex-col items-start gap-separacion-sm">
                                     <input ref={selectorPortada} id="portada-proyecto" name="portada" type="file" accept=".jpg,.png,.webp" onChange={seleccionarPortada} aria-describedby={`portada-ayuda${avisoPortada ? ' portada-advertencia' : ''}`} className="peer sr-only" />
-                                    <label htmlFor="portada-proyecto" className="boton boton-secundario h-9 py-0 text-etiqueta peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-principal">
+                                    <label htmlFor="portada-proyecto" className="boton boton-secundario boton-sm peer-focus-visible:[outline:var(--croma-foco-ancho)_solid_var(--croma-color-foco)] peer-focus-visible:[outline-offset:var(--croma-foco-separacion)]">
                                         Subir imagen
                                     </label>
-                                    <p id="portada-ayuda" className="mt-2 text-nota text-texto-secundario">JPG, PNG o WebP · máx. 4 MB</p>
+                                    <p id="portada-ayuda" className="estilo-cuerpo-sm text-texto-secundario">JPG, PNG o WebP · máx. 4 MB</p>
                                     {portada && (
-                                        <button type="button" onClick={quitarPortada} className="mt-1 rounded-sm text-cuerpo font-semibold text-principal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principal cursor-pointer">
+                                        <button type="button" onClick={quitarPortada} className="boton-texto">
                                             Quitar imagen
                                         </button>
                                     )}
                                 </div>
                             </div>
-                            {avisoPortada && (
-                                <p id="portada-advertencia" role="status" className="mt-2 flex items-start gap-1.5 rounded-control border border-advertencia-500 bg-advertencia-fondo px-3 py-2 text-nota font-semibold leading-4 text-advertencia-texto">
-                                    <LuInfo aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
+                            {/* Siempre presente, como en el prototipo: se despliega al aparecer el aviso y vacía no ocupa espacio */}
+                            <p id="portada-advertencia" role="status" className={`flex items-start gap-separacion-sm overflow-hidden rounded-sm border-solid border-advertencia-borde bg-advertencia-fondo px-relleno-sm estilo-advertencia-sm text-advertencia-texto [transition:max-height_var(--croma-duracion-normal)_var(--croma-curva),opacity_var(--croma-duracion-normal)_var(--croma-curva),margin-top_var(--croma-duracion-normal)_var(--croma-curva),padding_var(--croma-duracion-normal)_var(--croma-curva),border-width_var(--croma-duracion-normal)_var(--croma-curva)] motion-reduce:transition-none ${avisoPortada ? "mt-margen-2xs max-h-alto-advertencia-max border py-relleno-sm opacity-100" : "-mt-margen-sm max-h-0 border-0 py-0 opacity-0"}`}>
+                                {avisoPortada && <>
+                                    <LuInfo aria-hidden="true" className="mt-(--croma-ajuste-optico) size-icono-sm text-advertencia-icono" />
                                     <span>{avisoPortada}</span>
-                                </p>
-                            )}
+                                </>}
+                            </p>
+                            {/* Línea reservada para el error, como en los demás campos */}
+                            <span aria-hidden="true" className="min-h-alto-mensaje" />
                         </div>
                     </div>
 
-                    <div className="mt-5 flex flex-wrap justify-end gap-2.25 border-t border-borde pt-4">
-                        <Link href="/proyectos" className="boton boton-secundario min-h-9 py-2 text-cuerpo leading-tight">Cancelar</Link>
+                    <div className="mt-margen-sm flex justify-end gap-separacion-sm border-t border-t-borde pt-relleno-lg">
+                        <Link href="/proyectos" className="boton boton-secundario">Cancelar</Link>
                         <BotonFormulario
                             anchoCompleto={false}
-                            compacto
                             disabled={isSubmitting}
                         >
                             {isSubmitting ? "Creando proyecto…" : "Crear proyecto"}
-                            <LuArrowRight aria-hidden="true" className="size-4" />
+                            <LuArrowRight aria-hidden="true" className="size-icono-lg" />
                         </BotonFormulario>
                     </div>
                 </form>

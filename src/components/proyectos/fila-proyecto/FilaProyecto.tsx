@@ -22,8 +22,8 @@ export const FilaProyecto = ({ proyecto }: { proyecto: Proyecto }) => {
     const pantallas = proyecto.cantidad_pantallas === 1 ? "pantalla" : "pantallas";
 
     return (
-        <article className="flex w-full cursor-pointer items-center gap-4 rounded-tarjeta border border-borde bg-superficie px-4 py-3 transition-[border-color,box-shadow] duration-150 hover:border-morado-200 hover:shadow-tarjeta">
-            <div className="relative grid size-13 shrink-0 place-items-center overflow-hidden rounded-control bg-portada-proyecto">
+        <article className="flex w-full cursor-pointer items-center gap-separacion-lg rounded-tarjeta border border-borde bg-superficie px-relleno-lg py-relleno-md [transition:border-color_var(--croma-duracion-rapida),box-shadow_var(--croma-duracion-rapida)] hover:border-borde-principal hover:shadow-elevada">
+            <div className="relative grid w-miniatura h-miniatura shrink-0 place-items-center overflow-hidden rounded-control [background:var(--croma-fondo-portada)]">
                 {proyecto.portada ? (
                     <Image
                         src={proyecto.portada}
@@ -35,7 +35,7 @@ export const FilaProyecto = ({ proyecto }: { proyecto: Proyecto }) => {
                 ) : (
                     <span
                         aria-hidden="true"
-                        className="font-titulo text-subtitulo font-extrabold tracking-tighter text-portada-iniciales/55"
+                        className="text-portada-iniciales estilo-titulo-lg tracking-titulo opacity-(--croma-opacidad-iniciales)"
                     >
                         {iniciales}
                     </span>
@@ -43,26 +43,26 @@ export const FilaProyecto = ({ proyecto }: { proyecto: Proyecto }) => {
             </div>
 
             <div className="min-w-0 flex-1">
-                <h3 className="mb-1 truncate font-titulo text-cuerpo font-extrabold tracking-tight">
+                <h3 className="mb-margen-xs truncate estilo-titulo-md tracking-subtitulo">
                     {proyecto.nombre}
                 </h3>
-                <p className="truncate text-nota text-texto-secundario">
+                <p className="truncate estilo-cuerpo-sm text-texto-secundario">
                     {proyecto.descripcion || "Sin descripción."}
                 </p>
             </div>
 
-            <div className="flex shrink-0 items-center gap-3 text-nota text-texto-secundario max-[760px]:hidden">
+            <div className="flex shrink-0 items-center gap-separacion-md estilo-cuerpo-sm text-texto-secundario max-celular:hidden">
                 <span>
                     Actualizado <time dateTime={proyecto.actualizado_en}>{fecha}</time>
                 </span>
-                <span className="rounded-[6px] bg-fondo px-1.5 py-1 whitespace-nowrap">
+                <span className="rounded-xs bg-fondo px-relleno-sm py-relleno-xs whitespace-nowrap">
                     {proyecto.cantidad_pantallas} {pantallas}
                 </span>
             </div>
 
             <LuChevronRight
                 aria-hidden="true"
-                className="ml-0.5 size-3.5 shrink-0 text-neutro-400"
+                className="ml-margen-2xs w-icono-sm h-icono-sm shrink-0 text-texto-tenue"
             />
         </article>
     );

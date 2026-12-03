@@ -11,8 +11,8 @@ export const CampoContrasena = (propiedades: Omit<CampoFormularioInputProps, 'ty
         <CampoFormulario {...propiedades} type={visible ? 'text' : 'password'} accion={
             <button type="button" onClick={() => setVisible(!visible)}
                 aria-label={`${visible ? 'Ocultar' : 'Mostrar'} ${propiedades.etiqueta.toLowerCase()}`} aria-pressed={visible}
-                className="absolute top-1/2 right-2 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-control text-texto-secundario transition-colors hover:bg-principal-suave hover:text-principal focus-visible:bg-principal-suave focus-visible:text-principal focus-visible:outline-2 focus-visible:outline-principal">
-                <IconoVisibilidad aria-hidden="true" className="h-4 w-4 shrink-0" />
+                className="absolute top-1/2 right-margen-sm grid size-caja-sm -translate-y-1/2 cursor-pointer place-items-center rounded-sm text-texto-secundario hover:bg-principal-suave hover:text-principal">
+                <IconoVisibilidad aria-hidden="true" className="size-icono-lg shrink-0" />
             </button>
         } />
     );

@@ -5,7 +5,7 @@ import { FilaProyecto } from "../fila-proyecto/FilaProyecto";
 
 export const ListaProyectos = ({ proyectos, busqueda }: { proyectos: Proyecto[]; busqueda?: string }) => {
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-separacion-lg">
             <BotonProyecto vista="lista" />
 
             {proyectos.map((proyecto) => (

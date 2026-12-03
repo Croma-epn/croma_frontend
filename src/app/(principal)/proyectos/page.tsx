@@ -33,23 +33,23 @@ export default function ProyectosPagina() {
         : `${total} ${total === 1 ? "proyecto" : "proyectos"}`;
 
     return (
-        <main className="mx-auto max-w-370 px-[clamp(20px,3vw,40px)] pt-10 pb-15 max-[760px]:px-4 max-[760px]:pt-7 max-[760px]:pb-10">
-            <header className="mb-8 flex flex-wrap items-end justify-between gap-5 pt-2">
-                <div className="flex flex-col items-start gap-5">
-                    <h1 className="font-titulo text-titulo leading-[1.1] font-extrabold tracking-tighter">
+        <main className="mx-auto max-w-ancho-pagina [padding:var(--croma-relleno-4xl)_clamp(var(--croma-relleno-xl),var(--croma-relleno-pagina-fluido),var(--croma-relleno-4xl))_var(--croma-relleno-6xl)] [animation:fadeIn_var(--croma-duracion-normal)_var(--croma-curva)] max-celular:px-relleno-lg max-celular:pt-relleno-2xl max-celular:pb-relleno-4xl">
+            <header className="mb-margen-3xl flex flex-wrap items-end justify-between gap-separacion-xl max-celular:flex-col max-celular:items-start">
+                <div className="flex flex-col items-start">
+                    <h1 className="my-margen-sm inline-flex items-center gap-separacion-sm estilo-titulo-2xl tracking-titulo">
                         Mis proyectos
                     </h1>
 
-                    <span className="inline-flex items-center gap-1 rounded-full bg-principal-suave px-2 py-1 text-nota font-bold text-principal">
-                        <LuFolder aria-hidden="true" className="size-3" />
+                    <span className="mt-margen-md inline-flex items-center gap-separacion-xs py-relleno-xs px-relleno-sm rounded-completo bg-principal-suave text-principal estilo-etiqueta-sm">
+                        <LuFolder aria-hidden="true" className="w-icono-xs h-icono-xs" />
                         {textoConteo}
                     </span>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 max-[760px]:w-full">
-                    <div className="relative max-[760px]:flex-1">
+                <div className="flex flex-wrap items-center justify-end gap-separacion-sm max-celular:w-full max-celular:justify-start">
+                    <div className="relative flex items-center max-celular:[flex:1_1_100%]">
                         <LuSearch
                             aria-hidden="true"
-                            className="pointer-events-none absolute top-1/2 left-2.75 size-3.5 -translate-y-1/2 text-neutro-400"
+                            className="absolute left-margen-md w-icono-sm h-icono-sm text-texto-tenue pointer-events-none"
                         />
                         <input
                             type="search"
@@ -58,32 +58,32 @@ export default function ProyectosPagina() {
                             autoComplete="off"
                             value={busqueda}
                             onChange={(evento) => setBusqueda(evento.target.value)}
-                            className="h-9 w-63 rounded-control border border-neutro-200 bg-superficie pr-3 pl-8 text-etiqueta placeholder:text-texto-secundario focus:border-principal focus:outline-3 focus:outline-campo-foco max-[1240px]:w-52.5 max-[760px]:w-full"
+                            className="w-ancho-busqueda h-alto-control pr-relleno-md pl-relleno-3xl border border-borde-campo rounded-control bg-superficie text-texto estilo-cuerpo-sm placeholder:text-texto-secundario focus:border-principal focus:outline-none focus:shadow-(--croma-anillo-foco) max-escritorio:w-ancho-busqueda-sm max-celular:w-full"
                         />
                     </div>
                     <div
                         role="group"
                         aria-label="Vista de proyectos"
-                        className="flex shrink-0 items-center gap-0.5 rounded-control bg-fondo p-1"
+                        className="flex shrink-0 gap-separacion-2xs p-relleno-xs rounded-control bg-fondo"
                     >
                         <button
                             type="button"
                             aria-label="Vista de tablero"
                             aria-pressed={vista === "tablero"}
-                            className="grid size-8 cursor-pointer place-items-center rounded-lg text-texto-secundario hover:text-texto aria-pressed:bg-superficie aria-pressed:text-principal aria-pressed:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principal"
+                            className="w-caja-sm h-alto-control-denso grid cursor-pointer place-items-center rounded-sm text-texto-secundario hover:text-texto aria-pressed:bg-superficie aria-pressed:text-principal aria-pressed:shadow-sutil focus-visible:[outline:var(--croma-foco-ancho)_solid_var(--croma-color-foco)] focus-visible:[outline-offset:var(--croma-foco-separacion)]"
                             onClick={() => cambiarVista("tablero")}
                         >
-                            <LuLayoutGrid aria-hidden="true" className="size-4" />
+                            <LuLayoutGrid aria-hidden="true" className="w-icono-md h-icono-md" />
                         </button>
 
                         <button
                             type="button"
                             aria-label="Vista de lista"
                             aria-pressed={vista === "lista"}
-                            className="grid size-8 cursor-pointer place-items-center rounded-lg text-texto-secundario hover:text-texto aria-pressed:bg-superficie aria-pressed:text-principal aria-pressed:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principal"
+                            className="w-caja-sm h-alto-control-denso grid cursor-pointer place-items-center rounded-sm text-texto-secundario hover:text-texto aria-pressed:bg-superficie aria-pressed:text-principal aria-pressed:shadow-sutil focus-visible:[outline:var(--croma-foco-ancho)_solid_var(--croma-color-foco)] focus-visible:[outline-offset:var(--croma-foco-separacion)]"
                             onClick={() => cambiarVista("lista")}
                         >
-                            <LuList aria-hidden="true" className="size-4" />
+                            <LuList aria-hidden="true" className="w-icono-md h-icono-md" />
                         </button>
                     </div>
                 </div>
@@ -93,7 +93,7 @@ export default function ProyectosPagina() {
             {vista === "tablero" ? (
                 <GridProyecto proyectos={proyectosVisibles} busqueda={busqueda.trim()} />
             ) : (
-                <GridProyecto proyectos={proyectosVisibles} busqueda={busqueda.trim()} />
+                <ListaProyectos proyectos={proyectosVisibles} busqueda={busqueda.trim()} />
             )}
         </main>
     );

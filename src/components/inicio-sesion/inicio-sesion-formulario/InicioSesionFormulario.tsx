@@ -70,7 +70,7 @@ export const InicioSesionFormulario = () => {
     const enviando = isSubmitting || iniciandoSesion;
 
     return (
-        <form noValidate onSubmit={handleSubmit(onSubmit)} aria-busy={enviando} className="flex flex-col gap-7" >
+        <form noValidate onSubmit={handleSubmit(onSubmit)} aria-busy={enviando} className="flex flex-col" >
             <CampoFormulario
                 id="correo" etiqueta="Correo electrónico" icono={LuMail} type="email"
                 placeholder="nombre@correo.com" autoComplete="email" maxLength={254}

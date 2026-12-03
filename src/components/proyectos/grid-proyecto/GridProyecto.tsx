@@ -5,7 +5,7 @@ import { EstadoVacioProyectos } from "../estado-vacio-proyectos/EstadoVacioProye
 
 export const GridProyecto = ({ proyectos, busqueda }: { proyectos: Proyecto[]; busqueda?: string }) => {
     return (
-        <div className="grid grid-cols-5 items-stretch gap-4 max-[1240px]:grid-cols-4 max-[1100px]:grid-cols-3 max-[760px]:grid-cols-1">
+        <div className="grid [grid-template-columns:repeat(var(--croma-rejilla-columnas),minmax(0,1fr))] items-stretch gap-separacion-lg">
             <BotonProyecto />
 
             {proyectos.map((proyecto) => (

@@ -8,15 +8,15 @@ export const EstadoVacioProyectos = ({
     const Icono = busqueda ? LuSearch : LuFolder;
 
     return (
-        <div className="rounded-tarjeta border border-dashed border-neutro-200 bg-superficie px-6 py-10 text-center">
+        <div className="py-relleno-4xl px-relleno-2xl border border-dashed border-borde-campo rounded-tarjeta bg-superficie text-center">
             <Icono
                 aria-hidden="true"
-                className="mx-auto mb-2 size-6 text-neutro-400"
+                className="w-icono-xl h-icono-xl mx-auto mb-margen-sm text-texto-tenue"
             />
-            <h2 className="mb-1.5 font-titulo text-destacado font-extrabold">
+            <h2 className="mb-margen-sm text-texto estilo-titulo-md">
                 {busqueda ? "Sin resultados" : "Aún no tienes proyectos"}
             </h2>
-            <p className="wrap-anywhere text-etiqueta text-texto-secundario">
+            <p className="wrap-anywhere estilo-cuerpo-sm text-texto-secundario">
                 {busqueda
                     ? `No encontramos proyectos que coincidan con «${busqueda}».`
                     : "Crea tu primer proyecto con el botón «Crear proyecto»."}
