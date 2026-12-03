@@ -2,6 +2,8 @@
 
 import { GridProyecto } from '@/components/proyectos/grid-proyecto/GridProyecto';
 import { ListaProyectos } from '@/components/proyectos/lista-proyectos/ListaProyectos';
+import { SelectorOrdenProyectos } from '@/components/proyectos/orden-proyectos/SelectorOrdenProyectos';
+import { guardarOrdenProyectos, leerOrdenProyectos, type OrdenProyectos } from '@/lib/orden-proyectos';
 import { guardarVistaProyectos, leerVistaProyectos, VistaProyectos } from '@/lib/vista-proyectos';
 import { proyectosSeed } from '@/seed/proyectos.seed';
 import { useState } from 'react';
@@ -15,6 +17,12 @@ export default function ProyectosPagina() {
     }
 
     const [busqueda, setBusqueda] = useState("");
+    const [orden, setOrden] = useState(leerOrdenProyectos);
+
+    function cambiarOrden(nuevoOrden: OrdenProyectos) {
+        setOrden(nuevoOrden);
+        guardarOrdenProyectos(nuevoOrden);
+    }
 
     const proyectos = proyectosSeed;
     const total = proyectos.length;
@@ -27,6 +35,15 @@ export default function ProyectosPagina() {
             descripcion.toLocaleLowerCase("es").includes(consulta)
         )
         : proyectos;
+
+    const proyectosOrdenados = [...proyectosVisibles].sort((primero, segundo) => {
+        const fechaPrimero = Date.parse(primero.actualizado_en);
+        const fechaSegundo = Date.parse(segundo.actualizado_en);
+
+        return orden === "recientes"
+            ? fechaSegundo - fechaPrimero
+            : fechaPrimero - fechaSegundo;
+    });
 
     const textoConteo = consulta
         ? `${proyectosVisibles.length} de ${total}`
@@ -61,6 +78,7 @@ export default function ProyectosPagina() {
                             className="w-ancho-busqueda h-alto-control pr-relleno-md pl-relleno-3xl border border-borde-campo rounded-control bg-superficie text-texto estilo-cuerpo-sm placeholder:text-texto-secundario focus:border-principal focus:outline-none focus:shadow-(--croma-anillo-foco) max-escritorio:w-ancho-busqueda-sm max-celular:w-full"
                         />
                     </div>
+                    <SelectorOrdenProyectos orden={orden} onCambiar={cambiarOrden} />
                     <div
                         role="group"
                         aria-label="Vista de proyectos"
@@ -91,9 +109,9 @@ export default function ProyectosPagina() {
             </header>
 
             {vista === "tablero" ? (
-                <GridProyecto proyectos={proyectosVisibles} busqueda={busqueda.trim()} />
+                <GridProyecto proyectos={proyectosOrdenados} busqueda={busqueda.trim()} />
             ) : (
-                <ListaProyectos proyectos={proyectosVisibles} busqueda={busqueda.trim()} />
+                <ListaProyectos proyectos={proyectosOrdenados} busqueda={busqueda.trim()} />
             )}
         </main>
     );
