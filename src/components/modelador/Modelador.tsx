@@ -27,8 +27,8 @@ export const Modelador = () => {
                 type: "pantalla",
                 // Siguiente celda de la cuadrícula del prototipo (tokens lienzo-*). Con nodeOrigin [0.5, 0.5] la posición es el centro, por eso se suma media pantalla.
                 position: posicion ?? {
-                    x: tokenPx("lienzo-origen-x") + ((numero - 1) % tokenNumero("lienzo-columnas")) * (tokenPx("dominio-pantalla-ancho") + tokenPx("lienzo-separacion-pantallas")) + tokenPx("dominio-pantalla-ancho") / 2,
-                    y: tokenPx("lienzo-origen-y") + Math.floor((numero - 1) / tokenNumero("lienzo-columnas")) * tokenPx("lienzo-paso-vertical") + tokenPx("dominio-pantalla-alto-min") / 2,
+                    x: tokenPx("lienzo-origen-x") + ((numero - 1) % tokenNumero("lienzo-columnas")) * (tokenPx("nodo-ancho") + tokenPx("lienzo-separacion-pantallas")) + tokenPx("nodo-ancho") / 2,
+                    y: tokenPx("lienzo-origen-y") + Math.floor((numero - 1) / tokenNumero("lienzo-columnas")) * tokenPx("lienzo-paso-vertical") + tokenPx("nodo-alto-min") / 2,
                 },
                 data: {
                     codigo: `VC-${String(numero).padStart(2, "0")}`, // Código de la pantalla con formato VC-01, VC-02, etc
