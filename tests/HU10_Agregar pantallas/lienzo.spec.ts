@@ -133,8 +133,11 @@ test('CA04 - Centra el lienzo cuando la nueva pantalla queda fuera de la vista',
         throw new Error('No se pudo medir el lienzo.');
     }
 
-    // Cuando agrega la primera pantalla, cuya posición inicial rebasa el borde izquierdo.
-    await page.getByRole('button', { name: 'Pantalla', exact: true }).click();
+    // Cuando agrega pantallas hasta que la cuarta de la fila rebasa el borde derecho.
+    const herramienta = page.getByRole('button', { name: 'Pantalla', exact: true });
+    for (let i = 0; i < 3; i++) await herramienta.click();
+    await expect(vista).toHaveAttribute('style', posicionInicial ?? '');
+    await herramienta.click();
 
     // Entonces el lienzo se desplaza y la nueva pantalla queda centrada.
     const pantalla = lienzo.locator('.react-flow__node.selected');

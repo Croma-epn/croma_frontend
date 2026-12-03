@@ -6,26 +6,25 @@ interface PantallaProps {
     seleccionada?: boolean;
 }
 
+// .screen-node y .node-head del prototipo (croma-tokens/design-system/RECETAS.md, «Pantalla en el lienzo»).
 export const Pantalla = ({ codigo, nombre, seleccionada = false }: PantallaProps) => {
     return (
         <div
-            className={`min-h-20 w-65 overflow-hidden rounded-marca border-2 bg-superficie 
+            className={`min-h-(--croma-nodo-alto-min) w-(--croma-nodo-ancho) rounded-tarjeta bg-superficie px-relleno-md py-relleno-sm [transition:border-color_var(--croma-duracion-rapida),box-shadow_var(--croma-duracion-rapida)]
                 ${seleccionada
-                    ? "border-principal shadow-[0_0_0_4px_#37256212,0_10px_25px_#33225b18]"
-                    : "border-borde shadow-[0_7px_20px_#281d400c]"
+                    ? "[border:var(--croma-borde-seleccion)_solid_var(--croma-color-principal)] [box-shadow:var(--croma-anillo-seleccion),var(--croma-sombra-elevada)]"
+                    : "border border-lienzo-borde shadow-reposo hover:border-principal hover:shadow-elevada"
                 }`}
         >
-            <div className="flex h-9.25 items-center gap-1.75 border-b border-borde bg-[#f5f4f8] pl-3 pr-1.5">
-                <Smartphone aria-hidden="true" className="size-4 shrink-0 text-principal" />
-                <p className="min-w-0 flex-1 truncate text-[12.5px] font-bold text-texto" title={nombre}>
+            <div className="flex h-(--croma-nodo-cabecera) items-center gap-separacion-sm border-b border-b-borde bg-fondo [margin:calc(-1_*_var(--croma-margen-sm))_calc(-1_*_var(--croma-margen-md))_var(--croma-nodo-cabecera-separacion)] py-0 pr-relleno-sm pl-relleno-md [border-radius:calc(var(--croma-radio-tarjeta)_-_var(--croma-borde))_calc(var(--croma-radio-tarjeta)_-_var(--croma-borde))_0_0]">
+                <Smartphone aria-hidden="true" className="size-icono-md shrink-0 text-principal" />
+                <p className="m-0 min-w-0 flex-1 truncate estilo-etiqueta-sm [letter-spacing:0] text-texto" title={nombre}>
                     {nombre}
                 </p>
-                <p className="shrink-0 whitespace-nowrap text-[10.5px] font-medium text-texto-secundario">
+                <p className="shrink-0 whitespace-nowrap estilo-nota-sm text-texto-secundario">
                     {codigo}
                 </p>
             </div>
-
-            <div className="h-10.25" />
         </div>
     );
 };

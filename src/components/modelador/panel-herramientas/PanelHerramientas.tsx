@@ -24,11 +24,11 @@ export const PanelHerramientas = ({
                 aria-controls="panel-herramientas"
                 tabIndex={abierto ? -1 : 0}
                 aria-hidden={abierto}
-                className={`absolute left-0 top-4 z-20 flex cursor-pointer flex-col items-center gap-2 rounded-r-xl border border-l-0 border-borde bg-principal-palido px-2 py-3 text-principal shadow-sm transition-[opacity,transform,background-color,color,border-color] duration-200 ease-[ease] hover:border-morado-200 hover:bg-superficie hover:text-texto focus-visible:outline-2 focus-visible:outline-principal motion-reduce:transition-none ${abierto ? "pointer-events-none -translate-x-2.5 opacity-0" : "translate-x-0 opacity-100"}`}
+                className={`absolute top-margen-flotante left-0 z-(--croma-capa-panel) flex cursor-pointer flex-col items-center gap-separacion-sm rounded-r-tarjeta border border-l-0 border-borde bg-principal-palido px-relleno-sm py-relleno-md text-principal shadow-sutil transition-[opacity,transform,background-color,color,border-color] duration-(--croma-duracion-normal) ease-(--croma-curva) hover:border-borde-principal hover:bg-superficie hover:text-texto focus-visible:[outline:var(--croma-foco-ancho)_solid_var(--croma-color-foco)] focus-visible:[outline-offset:var(--croma-foco-separacion)] motion-reduce:transition-none ${abierto ? "pointer-events-none -translate-x-margen-sm opacity-0" : "translate-x-0 opacity-100"}`}
             >
-                <Wrench aria-hidden="true" className="size-4" />
+                <Wrench aria-hidden="true" className="size-icono-sm" />
                 <span
-                    className="text-nota font-bold"
+                    className="text-nota font-negrita"
                     style={{ writingMode: "vertical-rl" }}
                 >
                     Herramientas
@@ -39,7 +39,7 @@ export const PanelHerramientas = ({
                 aria-label="Herramientas"
                 inert={!abierto}
                 aria-hidden={!abierto}
-                className={`absolute inset-y-0 left-0 z-20 w-60 border-r border-borde bg-superficie transition-transform duration-280 ease-[ease] motion-reduce:transition-none ${abierto ? "translate-x-0 shadow-lg" : "pointer-events-none -translate-x-[calc(100%+28px)]"}`}
+                className={`absolute inset-y-0 left-0 z-(--croma-capa-panel) w-ancho-paleta border-r border-r-borde bg-superficie transition-transform duration-(--croma-duracion-panel) ease-(--croma-curva) motion-reduce:transition-none ${abierto ? "translate-x-0" : "pointer-events-none -translate-x-[calc(100%+var(--croma-caja-xs))]"}`}
             >
                 <button
                     type="button"
@@ -47,21 +47,26 @@ export const PanelHerramientas = ({
                     aria-label="Cerrar herramientas"
                     aria-expanded={abierto}
                     aria-controls="panel-herramientas"
-                    className="absolute -right-7 top-4 flex h-14 w-7 cursor-pointer items-center justify-center rounded-r-lg border border-l-0 border-borde bg-superficie text-principal transition-colors duration-150 hover:bg-principal-suave focus-visible:outline-2 focus-visible:outline-principal"
+                    className="absolute top-margen-flotante -right-caja-xs flex h-caja-xl w-caja-xs cursor-pointer items-center justify-center rounded-r-control border border-l-0 border-borde bg-superficie text-principal transition-colors duration-(--croma-duracion-rapida) ease-(--croma-curva) hover:bg-principal-suave focus-visible:[outline:var(--croma-foco-ancho)_solid_var(--croma-color-foco)] focus-visible:[outline-offset:var(--croma-foco-separacion)]"
                 >
-                    <ChevronLeft aria-hidden="true" className="size-4" />
+                    <ChevronLeft aria-hidden="true" className="size-icono-sm" />
                 </button>
 
-                <div className="h-full overflow-y-auto p-4">
-                    <h2 className="text-sm font-semibold text-texto">
+                <div className="flex h-full flex-col overflow-y-auto px-relleno-lg py-relleno-2xl">
+                    <h2 className="m-0 estilo-etiqueta-md text-texto">
                         Herramientas
                     </h2>
-                    <p className="mt-2 text-nota leading-[1.7] text-texto-secundario">
+                    <p className="mx-0 mt-margen-xs mb-margen-lg estilo-cuerpo-sm text-texto-secundario">
                         Clic o arrastrar al lienzo
+                    </p>
+                    <p className="mx-0 mt-0 mb-margen-sm estilo-etiqueta-sm tracking-mayusculas text-texto-secundario uppercase">
+                        Pantallas
                     </p>
                     <button
                         type="button"
-                        className="mt-4 flex w-full cursor-pointer items-center gap-3 rounded-lg border border-[#ded9e9] bg-[#f9f7fc] p-3 text-etiqueta font-bold text-texto transition-[border-color,background-color,transform] duration-150 hover:-translate-y-px hover:border-[#9781c9] hover:bg-principal-palido focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principal"
+                        aria-label="Pantalla"
+                        aria-describedby="herramienta-pantalla-descripcion"
+                        className="flex w-full cursor-pointer items-start gap-separacion-md rounded-tarjeta border border-borde-campo bg-fondo p-relleno-md text-left text-texto [transition:var(--croma-duracion-rapida)] hover:border-principal-tenue hover:bg-principal-palido hover:[transform:translateY(var(--croma-elevacion-hover-sutil))] max-celular:gap-separacion-sm max-celular:p-relleno-sm"
                         onClick={onAgregarPantalla}
                         draggable
                         onDragStart={(evento) => {
@@ -72,10 +77,13 @@ export const PanelHerramientas = ({
                             evento.dataTransfer.effectAllowed = "copy";
                         }}
                     >
-                        <span className="flex size-8 items-center justify-center rounded-md bg-principal-suave text-principal">
-                            <Smartphone aria-hidden="true" className="size-4" />
+                        <span className="grid size-caja-md place-items-center rounded-control bg-principal-suave text-principal">
+                            <Smartphone aria-hidden="true" className="size-icono-lg" />
                         </span>
-                        Pantalla
+                        <span>
+                            <strong className="block estilo-etiqueta-sm">Pantalla</strong>
+                            <small id="herramienta-pantalla-descripcion" className="mt-margen-2xs block estilo-compacto-sm text-texto-secundario">Una vista de la aplicación</small>
+                        </span>
                     </button>
                 </div>
             </aside>

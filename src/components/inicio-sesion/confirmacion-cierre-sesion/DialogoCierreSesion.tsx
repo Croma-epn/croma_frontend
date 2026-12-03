@@ -34,22 +34,21 @@ export const DialogoCierreSesion = ({
                 initialFocus={botonCancelar}
                 finalFocus={false}
                 aria-busy={cerrando}
-                className="gap-6 rounded-modal bg-superficie px-6 py-7 text-center text-texto shadow-modal ring-1 ring-borde sm:max-w-127.5"
             >
-                <span aria-hidden="true" className="mx-auto flex size-10 items-center justify-center rounded-marca bg-error-suave text-error">
-                    <LuInfo className="size-5" />
+                <span aria-hidden="true" className="mx-auto mt-0 mb-margen-lg grid size-caja-lg place-items-center rounded-tarjeta bg-error-suave text-error">
+                    <LuInfo className="size-icono-lg" />
                 </span>
-                <div className="space-y-2">
-                    <DialogTitle className="font-titulo text-seccion font-bold text-texto">¿Cerrar sesión?</DialogTitle>
-                    <DialogDescription className="text-etiqueta text-texto-secundario">
+                <div>
+                    <DialogTitle className="mb-margen-sm text-center">¿Cerrar sesión?</DialogTitle>
+                    <DialogDescription className="my-margen-lg text-center">
                         Tus proyectos se mantienen guardados.
                     </DialogDescription>
                 </div>
-                <div className="flex flex-wrap justify-center gap-3">
-                    <DialogClose disabled={cerrando} render={<button type="button" ref={botonCancelar} className="boton boton-secundario py-1.5 text-cuerpo" />}>
+                <div className="mt-margen-2xl flex flex-wrap justify-center gap-separacion-sm">
+                    <DialogClose disabled={cerrando} render={<button type="button" ref={botonCancelar} className="boton boton-secundario" />}>
                         Seguir aquí
                     </DialogClose>
-                    <button type="button" disabled={cerrando} onClick={onConfirmar} className="boton boton-peligro py-1.5 text-cuerpo hover:bg-error-suave">
+                    <button type="button" disabled={cerrando} onClick={onConfirmar} className="boton boton-peligro">
                         {cerrando ? "Cerrando sesión…" : "Cerrar sesión"}
                     </button>
                 </div>
