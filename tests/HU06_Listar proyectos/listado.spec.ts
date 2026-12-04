@@ -288,7 +288,6 @@ test('CA08 - Ordena los proyectos por fecha y conserva el orden al recargar', as
     ).toBeGreaterThan(1);
 
     const deMasAntiguoAMasReciente = [...fechasIniciales].sort((a, b) => a - b);
-    const deMasRecienteAMasAntiguo = [...deMasAntiguoAMasReciente].reverse();
 
     // Cuando pulsa "Ordenar por" y elige "Más antiguos" bajo "Fecha de modificación".
     await botonOrden.click();
@@ -300,16 +299,31 @@ test('CA08 - Ordena los proyectos por fecha y conserva el orden al recargar', as
     await expect.poll(leerFechas).toEqual(deMasAntiguoAMasReciente);
 
     // Y al volver a cargar "Mis proyectos", se conserva el mismo orden.
-    await page.reload();
+    const [respuesta] = await Promise.all([
+        page.waitForResponse((respuesta) =>
+            new URL(respuesta.url()).pathname === '/proyectos/' &&
+            respuesta.request().method() === 'GET' &&
+            respuesta.request().resourceType() === 'fetch'
+        ),
+        page.reload(),
+    ]);
+    expect(respuesta.status()).toBe(200);
+
+    // Otras pruebas pueden crear proyectos en la misma cuenta mientras se ejecuta este caso.
+    const listado: RespuestaListarProyectos = await respuesta.json();
+    const fechasRecargadas = listado.proyectos.map(({ actualizado_en }) => Date.parse(actualizado_en));
+    const antiguasPrimero = [...fechasRecargadas].sort((a, b) => a - b);
+    const recientesPrimero = [...antiguasPrimero].reverse();
+
     await expect(botonOrden).toHaveAccessibleName('Ordenar por: Más antiguos');
-    await expect.poll(leerFechas).toEqual(deMasAntiguoAMasReciente);
+    await expect.poll(leerFechas).toEqual(antiguasPrimero);
 
     // Cuando elige "Más recientes", el botón se actualiza y el orden se invierte.
     await botonOrden.click();
     await page.getByRole('menuitemradio', { name: 'Más recientes', exact: true }).click();
 
     await expect(botonOrden).toHaveAccessibleName('Ordenar por: Más recientes');
-    await expect.poll(leerFechas).toEqual(deMasRecienteAMasAntiguo);
+    await expect.poll(leerFechas).toEqual(recientesPrimero);
 });
 
 test('CA09 - Vuelve a Mis proyectos desde Crear proyecto al pulsar el logo Croma', async ({ page }) => {
