@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import Image from "next/image";
 import type { Proyecto } from "@/interfaces/proyecto/proyecto";
 
 const formatoFecha = new Intl.DateTimeFormat("es-EC", {
