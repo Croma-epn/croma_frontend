@@ -12,7 +12,21 @@ test.beforeEach(async ({ page }) => {
     await page.goto('http://localhost:3000/autenticacion/inicio-sesion');
     await page.getByLabel('Correo electrónico', { exact: true }).fill(correo);
     await page.getByLabel('Contraseña', { exact: true }).fill(contrasena);
-    await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
+    // Completar la carga inicial antes de que un test recargue la página.
+    // Así su waitForResponse no captura una respuesta pendiente del login.
+    const listadoInicial = page.waitForResponse((respuesta) =>
+        new URL(respuesta.url()).pathname === '/proyectos/' &&
+        respuesta.request().method() === 'GET' &&
+        respuesta.request().resourceType() === 'fetch'
+    ).then(async (respuesta) => {
+        expect(respuesta.status()).toBe(200);
+        await respuesta.body();
+    });
+
+    await Promise.all([
+        listadoInicial,
+        page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click(),
+    ]);
 
     await expect(
         page.getByRole('heading', { name: 'Mis proyectos', exact: true }),
