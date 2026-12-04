@@ -2,6 +2,7 @@ import Image from "next/image";
 import { LuChevronRight } from "react-icons/lu";
 import type { Proyecto } from "@/interfaces/proyecto/proyecto";
 import Link from "next/link";
+import { MenuProyecto } from "../menu-proyecto/MenuProyecto";
 
 const formatoFecha = new Intl.DateTimeFormat("es-EC", {
     day: "2-digit",
@@ -23,7 +24,7 @@ export const FilaProyecto = ({ proyecto }: { proyecto: Proyecto }) => {
     const pantallas = proyecto.cantidad_pantallas === 1 ? "pantalla" : "pantallas";
 
     return (
-        <Link href={`/proyecto/${proyecto.id}`} className="flex w-full cursor-pointer items-center gap-separacion-lg rounded-tarjeta border border-borde bg-superficie px-relleno-lg py-relleno-md [transition:border-color_var(--croma-duracion-rapida),box-shadow_var(--croma-duracion-rapida)] hover:border-borde-principal hover:shadow-elevada">
+        <article className="flex w-full cursor-pointer items-center gap-separacion-lg rounded-tarjeta border border-borde bg-superficie px-relleno-lg py-relleno-md [transition:border-color_var(--croma-duracion-rapida),box-shadow_var(--croma-duracion-rapida)] hover:border-borde-principal hover:shadow-elevada relative isolate">
             <div className="relative grid w-miniatura h-miniatura shrink-0 place-items-center overflow-hidden rounded-control [background:var(--croma-fondo-portada)]">
                 {proyecto.portada ? (
                     <Image
@@ -44,8 +45,13 @@ export const FilaProyecto = ({ proyecto }: { proyecto: Proyecto }) => {
             </div>
 
             <div className="min-w-0 flex-1">
-                <h3 className="mb-margen-xs truncate estilo-titulo-md tracking-subtitulo">
-                    {proyecto.nombre}
+                <h3 className="mb-margen-xs estilo-titulo-md tracking-subtitulo">
+                    <Link
+                        href={`/proyecto/${proyecto.id}`}
+                        className="after:absolute after:inset-0 after:content-['']"
+                    >
+                        <span className="block truncate">{proyecto.nombre}</span>
+                    </Link>
                 </h3>
                 <p className="truncate estilo-cuerpo-sm text-texto-secundario">
                     {proyecto.descripcion ||
@@ -62,10 +68,16 @@ export const FilaProyecto = ({ proyecto }: { proyecto: Proyecto }) => {
                 </span>
             </div>
 
-            <LuChevronRight
-                aria-hidden="true"
-                className="ml-margen-2xs w-icono-sm h-icono-sm shrink-0 text-texto-tenue"
-            />
-        </Link>
+            <div className="flex flex-none items-center gap-separacion-xs">
+                <div className="relative flex-none">
+                    <MenuProyecto nombreProyecto={proyecto.nombre} compacto />
+                </div>
+
+                <LuChevronRight
+                    aria-hidden="true"
+                    className="ml-margen-2xs size-icono-sm flex-none text-texto-tenue"
+                />
+            </div>
+        </article>
     );
 };
