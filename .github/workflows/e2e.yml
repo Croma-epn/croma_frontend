@@ -16,6 +16,8 @@ jobs:
       NEXT_PUBLIC_API_URL: "http://127.0.0.1:8000"
       CROMA_TEST_CORREO: croma-ci@example.com
       CROMA_TEST_CONTRASENA: CromaCi123
+      CROMA_TEST_VACIO_CORREO: croma-vacio-ci@example.com
+      CROMA_TEST_VACIO_CONTRASENA: CromaVacio123
 
     services:
       postgres:
@@ -78,7 +80,7 @@ jobs:
           python manage.py runserver 127.0.0.1:8000 --noreload > "$RUNNER_TEMP/croma-backend.log" 2>&1 &
           curl -fsS --retry 30 --retry-all-errors --retry-delay 1 "$NEXT_PUBLIC_API_URL/docs/" > /dev/null || { cat "$RUNNER_TEMP/croma-backend.log"; exit 1; }
 
-            - name: Preparar cuentas y proyectos de prueba
+      - name: Preparar cuentas y proyectos de prueba
         working-directory: croma_backend
         run: |
           python manage.py shell <<'PY'
