@@ -2,9 +2,10 @@ import { CampoFormulario } from "@/components/formulario/campo-formulario/CampoF
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Proyecto } from "@/interfaces/proyecto/proyecto";
 import { MAX_DESCRIPCION_PROYECTO, MAX_NOMBRE_PROYECTO } from "@/lib/limites-proyecto";
-import Image from "next/image";
+import { SelectorPortadaProyecto } from "@/components/proyecto/selector-portada-proyecto/SelectorPortadaProyecto";
+import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { LuAlignLeft, LuFolder, LuImage, LuX } from "react-icons/lu";
+import { LuAlignLeft, LuFolder, LuX } from "react-icons/lu";
 
 interface DialogoEditarProyectoProps {
     proyecto: Proyecto;
@@ -22,6 +23,10 @@ export const DialogoEditarProyecto = ({
         defaultValues: { nombre: proyecto.nombre, descripcion: proyecto.descripcion },
     });
     const [nombre, descripcion] = useWatch({ control, name: ["nombre", "descripcion"] });
+
+    // undefined conserva la portada guardada, null la quita y File la reemplaza.
+    const [cambioPortada, setCambioPortada] = useState<File | null>();
+    const portada = cambioPortada === undefined ? proyecto.portada : cambioPortada;
 
     return (
         <Dialog open={abierto} onOpenChange={onAbiertoChange}>
@@ -75,36 +80,19 @@ export const DialogoEditarProyecto = ({
                     {...register("descripcion")}
                     etiqueta="Descripción"
                     icono={LuAlignLeft}
+                    placeholder="¿Para qué sirve la aplicación y a quién está dirigida?"
                     multilinea
                     maxLength={MAX_DESCRIPCION_PROYECTO}
                     contador={descripcion.length}
                     aviso={descripcion.length >= MAX_DESCRIPCION_PROYECTO ? `Alcanzaste el máximo de ${MAX_DESCRIPCION_PROYECTO} caracteres.` : undefined}
                 />
 
-                <div className="grid gap-separacion-sm">
-                    <p className="inline-flex items-center gap-separacion-sm estilo-etiqueta-sm text-texto-fuerte">
-                        <LuImage
-                            aria-hidden="true"
-                            className="size-icono-sm text-principal"
-                        />
-                        Imagen de portada
-                    </p>
-
-                    <div className="relative grid h-(--croma-portada-vista-alto-amplio) w-(--croma-portada-vista-ancho-amplio) place-items-center overflow-hidden rounded-control border border-dashed border-borde-campo bg-fondo text-texto-tenue">
-                        {proyecto.portada ? (
-                            <Image
-                                src={proyecto.portada}
-                                alt={`Portada de ${proyecto.nombre}`}
-                                fill
-                                className="object-cover"
-                            />
-                        ) : (
-                            <span role="img" aria-label="Sin imagen de portada">
-                                <LuImage aria-hidden="true" className="size-icono-xl" />
-                            </span>
-                        )}
-                    </div>
-                </div>
+                <SelectorPortadaProyecto
+                    id="editar-portada-proyecto"
+                    modo="editar"
+                    portada={portada}
+                    onCambiar={setCambioPortada}
+                />
 
                 <div className="mt-margen-sm flex justify-end gap-separacion-sm max-celular:flex-wrap">
                     <DialogClose
