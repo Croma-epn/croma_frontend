@@ -7,6 +7,11 @@ export interface Proyecto {
     cantidad_pantallas: number;
 }
 
+export interface ProyectoApi extends Omit<Proyecto, "cantidad_pantallas"> {
+    num_pantallas: number;
+    creado_en: string;
+}
+
 export interface DatosCrearProyecto {
     nombre: string;
     descripcion?: string;
@@ -18,4 +23,10 @@ export interface RespuestaCrearProyecto {
     proyecto: {
         id: number;
     };
+}
+
+export interface RespuestaListarProyectos {
+    total: number;
+    resultados: number;
+    proyectos: ProyectoApi[];
 }

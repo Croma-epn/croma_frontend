@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import type { Proyecto } from "@/interfaces/proyecto/proyecto";
 
@@ -21,7 +22,7 @@ export const TarjetaProyecto = ({ proyecto }: { proyecto: Proyecto }) => {
     const pantallas = proyecto.cantidad_pantallas === 1 ? "pantalla" : "pantallas";
 
     return (
-        <article className="flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-tarjeta border border-borde bg-superficie [transition:border-color_var(--croma-duracion-rapida),box-shadow_var(--croma-duracion-rapida)] hover:border-borde-principal hover:shadow-elevada">
+        <Link href={`/proyecto/${proyecto.id}`} className="flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-tarjeta border border-borde bg-superficie [transition:border-color_var(--croma-duracion-rapida),box-shadow_var(--croma-duracion-rapida)] hover:border-borde-principal hover:shadow-elevada">
             <div className="relative grid h-alto-portada shrink-0 place-items-center [background:var(--croma-fondo-portada)] max-celular:h-alto-portada-amplia">
                 {proyecto.portada ? (
                     <Image
@@ -60,6 +61,6 @@ export const TarjetaProyecto = ({ proyecto }: { proyecto: Proyecto }) => {
                     </span>
                 </div>
             </div>
-        </article>
+        </Link>
     );
 }

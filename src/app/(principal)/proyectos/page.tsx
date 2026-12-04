@@ -1,12 +1,12 @@
 "use client";
 
+import { listarProyectos, type ResultadoListarProyectos } from '@/actions/proyecto/listar-proyectos';
 import { GridProyecto } from '@/components/proyectos/grid-proyecto/GridProyecto';
 import { ListaProyectos } from '@/components/proyectos/lista-proyectos/ListaProyectos';
 import { SelectorOrdenProyectos } from '@/components/proyectos/orden-proyectos/SelectorOrdenProyectos';
 import { guardarOrdenProyectos, leerOrdenProyectos, type OrdenProyectos } from '@/lib/orden-proyectos';
 import { guardarVistaProyectos, leerVistaProyectos, VistaProyectos } from '@/lib/vista-proyectos';
-import { proyectosSeed } from '@/seed/proyectos.seed';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LuFolder, LuLayoutGrid, LuList, LuSearch } from 'react-icons/lu';
 
 export default function ProyectosPagina() {
@@ -24,15 +24,29 @@ export default function ProyectosPagina() {
         guardarOrdenProyectos(nuevoOrden);
     }
 
-    const proyectos = proyectosSeed;
+    const consulta = busqueda.trim();
+    const [intento, setIntento] = useState(0);
+    const [resultado, setResultado] = useState<ResultadoListarProyectos | null>(null);
+
+    useEffect(() => {
+        const controlador = new AbortController();
+
+        void listarProyectos(controlador.signal).then((respuesta) => {
+            if (!controlador.signal.aborted) {
+                setResultado(respuesta);
+            }
+        });
+
+        return () => controlador.abort();
+    }, [intento]);
+
+    const proyectos = resultado?.ok ? resultado.proyectos : [];
     const total = proyectos.length;
-
-    const consulta = busqueda.trim().toLocaleLowerCase("es");
-
-    const proyectosVisibles = consulta
+    const textoBusqueda = consulta.toLocaleLowerCase("es");
+    const proyectosVisibles = textoBusqueda
         ? proyectos.filter(({ nombre, descripcion }) =>
-            nombre.toLocaleLowerCase("es").includes(consulta) ||
-            descripcion.toLocaleLowerCase("es").includes(consulta)
+            nombre.toLocaleLowerCase("es").includes(textoBusqueda) ||
+            descripcion.toLocaleLowerCase("es").includes(textoBusqueda)
         )
         : proyectos;
 
@@ -45,9 +59,11 @@ export default function ProyectosPagina() {
             : fechaPrimero - fechaSegundo;
     });
 
-    const textoConteo = consulta
-        ? `${proyectosVisibles.length} de ${total}`
-        : `${total} ${total === 1 ? "proyecto" : "proyectos"}`;
+    const textoConteo = resultado?.ok
+        ? consulta
+            ? `${proyectosVisibles.length} de ${total}`
+            : `${total} ${total === 1 ? "proyecto" : "proyectos"}`
+        : null;
 
     return (
         <main className="mx-auto max-w-ancho-pagina [padding:var(--croma-relleno-4xl)_clamp(var(--croma-relleno-xl),var(--croma-relleno-pagina-fluido),var(--croma-relleno-4xl))_var(--croma-relleno-6xl)] [animation:fadeIn_var(--croma-duracion-normal)_var(--croma-curva)] max-celular:px-relleno-lg max-celular:pt-relleno-2xl max-celular:pb-relleno-4xl">
@@ -57,10 +73,13 @@ export default function ProyectosPagina() {
                         Mis proyectos
                     </h1>
 
-                    <span className="mt-margen-md inline-flex items-center gap-separacion-xs py-relleno-xs px-relleno-sm rounded-completo bg-principal-suave text-principal estilo-etiqueta-sm">
-                        <LuFolder aria-hidden="true" className="w-icono-xs h-icono-xs" />
-                        {textoConteo}
-                    </span>
+                    {textoConteo !== null && (
+                        <span className="mt-margen-md inline-flex items-center gap-separacion-xs py-relleno-xs px-relleno-sm rounded-completo bg-principal-suave text-principal estilo-etiqueta-sm">
+                            <LuFolder aria-hidden="true" className="w-icono-xs h-icono-xs" />
+                            {textoConteo}
+                        </span>
+                    )}
+
                 </div>
                 <div className="flex flex-wrap items-center justify-end gap-separacion-sm max-celular:w-full max-celular:justify-start">
                     <div className="relative flex items-center max-celular:[flex:1_1_100%]">
@@ -108,10 +127,30 @@ export default function ProyectosPagina() {
 
             </header>
 
-            {vista === "tablero" ? (
-                <GridProyecto proyectos={proyectosOrdenados} busqueda={busqueda.trim()} />
+            {resultado === null ? (
+                <p role="status" className="estilo-cuerpo-sm text-texto-secundario">
+                    Cargando proyectos…
+                </p>
+            ) : !resultado.ok ? (
+                <div className="flex flex-col items-start gap-separacion-sm">
+                    <p role="alert" className="estilo-cuerpo-sm text-error">
+                        {resultado.mensaje}
+                    </p>
+                    <button
+                        type="button"
+                        className="boton boton-secundario"
+                        onClick={() => {
+                            setResultado(null);
+                            setIntento((actual) => actual + 1);
+                        }}
+                    >
+                        Reintentar
+                    </button>
+                </div>
+            ) : vista === "tablero" ? (
+                <GridProyecto proyectos={proyectosOrdenados} busqueda={consulta} />
             ) : (
-                <ListaProyectos proyectos={proyectosOrdenados} busqueda={busqueda.trim()} />
+                <ListaProyectos proyectos={proyectosOrdenados} busqueda={consulta} />
             )}
         </main>
     );

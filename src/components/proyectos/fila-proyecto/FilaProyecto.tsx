@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { LuChevronRight } from "react-icons/lu";
 import type { Proyecto } from "@/interfaces/proyecto/proyecto";
+import Link from "next/link";
 
 const formatoFecha = new Intl.DateTimeFormat("es-EC", {
     day: "2-digit",
@@ -22,7 +23,7 @@ export const FilaProyecto = ({ proyecto }: { proyecto: Proyecto }) => {
     const pantallas = proyecto.cantidad_pantallas === 1 ? "pantalla" : "pantallas";
 
     return (
-        <article className="flex w-full cursor-pointer items-center gap-separacion-lg rounded-tarjeta border border-borde bg-superficie px-relleno-lg py-relleno-md [transition:border-color_var(--croma-duracion-rapida),box-shadow_var(--croma-duracion-rapida)] hover:border-borde-principal hover:shadow-elevada">
+        <Link href={`/proyecto/${proyecto.id}`} className="flex w-full cursor-pointer items-center gap-separacion-lg rounded-tarjeta border border-borde bg-superficie px-relleno-lg py-relleno-md [transition:border-color_var(--croma-duracion-rapida),box-shadow_var(--croma-duracion-rapida)] hover:border-borde-principal hover:shadow-elevada">
             <div className="relative grid w-miniatura h-miniatura shrink-0 place-items-center overflow-hidden rounded-control [background:var(--croma-fondo-portada)]">
                 {proyecto.portada ? (
                     <Image
@@ -64,6 +65,6 @@ export const FilaProyecto = ({ proyecto }: { proyecto: Proyecto }) => {
                 aria-hidden="true"
                 className="ml-margen-2xs w-icono-sm h-icono-sm shrink-0 text-texto-tenue"
             />
-        </article>
+        </Link>
     );
 };
