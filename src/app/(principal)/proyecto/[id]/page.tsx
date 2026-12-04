@@ -32,7 +32,9 @@ function LienzoProyecto({ id }: { id: string }) {
     return (
         <main className="flex flex-col items-start gap-separacion-lg p-relleno-4xl">
             {estado === "cargando" ? (
-                <p role="status">Cargando proyecto…</p>
+                <p role="status" className="estilo-cuerpo-sm text-texto-secundario">
+                    Cargando proyecto…
+                </p>
             ) : (
                 <>
                     <p role="alert">

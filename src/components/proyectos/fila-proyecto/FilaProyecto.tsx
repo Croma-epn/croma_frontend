@@ -48,7 +48,8 @@ export const FilaProyecto = ({ proyecto }: { proyecto: Proyecto }) => {
                     {proyecto.nombre}
                 </h3>
                 <p className="truncate estilo-cuerpo-sm text-texto-secundario">
-                    {proyecto.descripcion || "Sin descripción."}
+                    {proyecto.descripcion ||
+                        "Sin descripción. Abre el proyecto para comenzar a modelar sus pantallas."}
                 </p>
             </div>
 
