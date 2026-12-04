@@ -5,6 +5,7 @@ import { Toast as ToastPrimitive } from "@base-ui/react/toast"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
+import { tokenMs, tokenNumero } from "@/lib/tokens"
 import { XIcon, InfoIcon, TriangleAlertIcon, Loader2Icon } from "lucide-react"
 import { LuCheck } from "react-icons/lu"
 
@@ -23,7 +24,7 @@ function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
     <ToastPrimitive.Viewport
       data-slot="toast-viewport"
       className={cn(
-        "pointer-events-none fixed right-5 bottom-6 z-[150] w-[390px] max-w-[calc(100vw-40px)] outline-none sm:right-6",
+        "pointer-events-none fixed right-margen-aviso bottom-margen-aviso z-(--croma-capa-aviso) w-ancho-aviso max-w-[calc(100vw_-_var(--croma-margen-4xl))] outline-none",
         className
       )}
       {...props}
@@ -36,12 +37,12 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
     <ToastPrimitive.Root
       data-slot="toast"
       className={cn(
-        "group/toast pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-max min-w-[230px] max-w-full origin-bottom rounded-marca bg-morado-800 font-sans text-superficie shadow-aviso will-change-transform outline-none select-none focus-visible:ring-2 focus-visible:ring-morado-200",
-        "[--gap:9px] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
-        "h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]",
+        "group/toast pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-max min-w-ancho-aviso-min max-w-full origin-bottom rounded-tarjeta bg-oscuro-fondo text-texto-invertido shadow-elevada will-change-transform outline-none select-none focus-visible:[outline:var(--croma-foco-ancho)_solid_var(--croma-color-oscuro-acento)]",
+        "[--gap:var(--croma-separacion-sm)] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
+        "h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_var(--croma-duracion-normal)_var(--croma-curva),opacity_var(--croma-duracion-normal)_var(--croma-curva),height_var(--croma-duracion-rapida)_var(--croma-curva)]",
         "after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
         "data-expanded:h-(--toast-height) data-expanded:[transform:translateX(var(--toast-swipe-movement-x))_translateY(var(--offset-y))]",
-        "data-limited:opacity-0 data-starting-style:[transform:translateY(150%)]",
+        "data-limited:opacity-0 data-starting-style:opacity-0 data-starting-style:[transform:translateY(var(--croma-desplazamiento-aviso))]",
         "[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(150%)]",
         "data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]",
         "data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
@@ -63,7 +64,7 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
     <ToastPrimitive.Content
       data-slot="toast-content"
       className={cn(
-        "flex h-full items-center gap-2.5 overflow-hidden px-4 py-[13px] transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] data-behind:opacity-0 data-expanded:opacity-100",
+        "flex h-full items-center gap-separacion-sm overflow-hidden px-relleno-lg py-relleno-md transition-opacity duration-(--croma-duracion-normal) ease-(--croma-curva) data-behind:opacity-0 data-expanded:opacity-100",
         className
       )}
       {...props}
@@ -75,7 +76,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
   return (
     <ToastPrimitive.Title
       data-slot="toast-title"
-      className={cn("text-etiqueta leading-[1.5] font-normal", className)}
+      className={cn("estilo-cuerpo-sm", className)}
       {...props}
     />
   )
@@ -88,7 +89,7 @@ function ToastDescription({
   return (
     <ToastPrimitive.Description
       data-slot="toast-description"
-      className={cn("text-etiqueta text-superficie/80", className)}
+      className={cn("estilo-cuerpo-sm text-texto-invertido", className)}
       {...props}
     />
   )
@@ -121,7 +122,7 @@ function ToastClose({
       aria-label="Cerrar notificación"
       render={render}
       className={cn(
-        "relative flex size-5 shrink-0 cursor-pointer items-center justify-center rounded text-superficie/70 after:absolute after:-inset-1 after:content-[''] hover:bg-superficie/10 hover:text-superficie focus-visible:outline-2 focus-visible:outline-morado-200 [&_svg]:size-3.5",
+        "relative flex size-icono-lg shrink-0 cursor-pointer items-center justify-center rounded-xs text-oscuro-acento after:absolute after:-inset-1 after:content-[''] hover:bg-blanco-suave hover:text-texto-invertido focus-visible:[outline:var(--croma-foco-ancho)_solid_var(--croma-color-oscuro-acento)] focus-visible:[outline-offset:var(--croma-foco-separacion)] [&_svg]:size-icono-sm",
         className
       )}
       {...props}
@@ -167,7 +168,7 @@ function ToastIcon({ type }: { type: string | undefined }) {
   return (
     <span
       data-slot="toast-icon"
-      className="shrink-0 text-morado-300 [&_svg]:pointer-events-none [&_svg]:size-[18px]"
+      className="shrink-0 text-oscuro-acento [&_svg]:pointer-events-none [&_svg]:size-icono-lg"
     >
       {icon}
     </span>
@@ -195,11 +196,17 @@ function ToastList() {
 function Toaster({
   children,
   toastManager = toast,
-  timeout = 3400,
   ...props
 }: ToastPrimitive.Provider.Props) {
+  // Duración y máximo de avisos salen de los tokens; en el servidor no hay CSS que leer y se calculan al hidratar.
+  const enNavegador = typeof document !== "undefined"
   return (
-    <ToastProvider toastManager={toastManager} timeout={timeout} {...props}>
+    <ToastProvider
+      toastManager={toastManager}
+      timeout={enNavegador ? tokenMs("duracion-aviso") : undefined}
+      limit={enNavegador ? tokenNumero("avisos-max") : undefined}
+      {...props}
+    >
       {children}
       <ToastPortal>
         <ToastViewport>

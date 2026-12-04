@@ -32,41 +32,38 @@ export const CampoFormulario = ({ etiqueta, icono: Icono, id, error, aviso, acci
 
     const renderizarControl = () => {
         if (propiedades.multilinea) {
-            const { multilinea, className, rows = 4, ...atributos } = propiedades;
+            const { multilinea, className, ...atributos } = propiedades;
             void multilinea;
-            return <textarea {...atributos} id={id} rows={rows} aria-invalid={!!error} aria-describedby={descripcion}
-                className={`campo min-h-24 resize-y ${accion ? 'pr-12' : ''} ${className ?? ''}`} />;
+            return <textarea {...atributos} id={id} aria-invalid={!!error} aria-describedby={descripcion}
+                className={`campo min-h-alto-area-texto resize-y ${accion ? 'pr-relleno-4xl' : ''} ${className ?? ''}`} />;
         }
 
         const { multilinea, className, ...atributos } = propiedades;
         void multilinea;
         return <input {...atributos} id={id} aria-invalid={!!error} aria-describedby={descripcion}
-            className={`campo h-12 ${accion ? 'pr-12' : ''} ${className ?? ''}`} />;
+            className={`campo h-alto-control-grande ${accion ? 'pr-relleno-4xl' : ''} ${className ?? ''}`} />;
     };
 
+    // .field del prototipo: el mensaje siempre ocupa su línea, así aparecer o desaparecer no mueve nada.
     return (
-        <div className="relative">
-            <label htmlFor={id} className="mb-2 flex items-center gap-1.5 text-etiqueta font-bold text-neutro-700">
-                <Icono aria-hidden="true" className="h-4 w-4 shrink-0 text-principal" />{etiqueta}
+        <div className="mb-margen-2xs grid gap-separacion-sm">
+            <label htmlFor={id} className="inline-flex items-center gap-separacion-sm estilo-etiqueta-sm text-texto-fuerte">
+                <Icono aria-hidden="true" className="size-icono-sm shrink-0 text-principal" />{etiqueta}
                 {propiedades.required && <span aria-hidden="true" className="text-error">*</span>}
             </label>
-            <div className="relative">
+            <div className="relative grid">
                 {renderizarControl()}
                 {accion}
             </div>
-            <div className={contador !== undefined ? "relative mt-1.5" : "absolute top-full right-0 left-0 mt-1.5"}>
-                {contador !== undefined && (
-                    <p id={id ? `${id}-contador` : undefined} className="text-nota text-texto-secundario">
-                        {contador}{propiedades.maxLength !== undefined ? `/${propiedades.maxLength}` : ''} caracteres
-                    </p>
-                )}
-                {mensaje && (
-                    <p id={id ? `${id}-mensaje` : undefined} role="status" className={`flex items-start gap-1 text-nota leading-4 ${contador !== undefined ? 'absolute top-full right-0 left-0 mt-1.5' : ''} ${error ? 'text-error' : 'font-semibold text-advertencia-texto'}`}>
-                        {mensaje && !error && <LuInfo aria-hidden="true" className="mt-0.5 size-3 shrink-0" />}
-                        <span>{mensaje}</span>
-                    </p>
-                )}
-            </div>
+            {contador !== undefined && (
+                <p id={id ? `${id}-contador` : undefined} className="estilo-cuerpo-sm text-texto-secundario">
+                    {contador}{propiedades.maxLength !== undefined ? `/${propiedades.maxLength}` : ''} caracteres
+                </p>
+            )}
+            <p id={id ? `${id}-mensaje` : undefined} role="status" className={`min-h-alto-mensaje estilo-cuerpo-sm ${error ? 'text-error' : 'font-semi text-advertencia-texto'}`}>
+                {mensaje && !error && <LuInfo aria-hidden="true" className="mr-margen-xs inline-block size-icono-xs align-[calc(-2*var(--croma-ajuste-optico))] text-advertencia-icono" />}
+                {mensaje}
+            </p>
         </div>
     );
 };

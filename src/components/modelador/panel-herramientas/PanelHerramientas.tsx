@@ -1,40 +1,92 @@
 "use client";
 
-import { Smartphone } from "lucide-react";
+import { ChevronLeft, Smartphone, Wrench } from "lucide-react";
 
 interface PanelHerramientasProps {
+    abierto: boolean;
+    onAlternar: () => void;
     onAgregarPantalla: () => void;
 }
 
 export const PanelHerramientas = ({
+    abierto,
+    onAlternar,
     onAgregarPantalla,
 }: PanelHerramientasProps) => {
+
     return (
-        <aside className="h-full w-60 shrink-0 border-r border-borde bg-superficie p-4">
-            <h2 className="text-sm font-semibold text-texto">
-                Herramientas
-            </h2>
-            <p className="mt-2 text-nota leading-[1.7] text-texto-secundario">
-                Clic o arrastrar al lienzo
-            </p>
+        <>
             <button
                 type="button"
-                className="mt-4 flex w-full cursor-pointer items-center gap-3 rounded-lg border border-[#ded9e9] bg-[#f9f7fc] p-3 text-etiqueta font-bold text-texto transition-[border-color,background-color,transform] duration-150 hover:-translate-y-px hover:border-[#9781c9] hover:bg-principal-palido focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principal"
-                onClick={onAgregarPantalla}
-                draggable
-                onDragStart={(evento) => {
-                    evento.dataTransfer.setData(
-                        "application/x-croma-elemento",
-                        "pantalla",
-                    );
-                    evento.dataTransfer.effectAllowed = "copy";
-                }}
+                onClick={onAlternar}
+                aria-label="Abrir herramientas"
+                aria-expanded={abierto}
+                aria-controls="panel-herramientas"
+                tabIndex={abierto ? -1 : 0}
+                aria-hidden={abierto}
+                className={`absolute top-margen-flotante left-0 z-(--croma-capa-panel) flex cursor-pointer flex-col items-center gap-separacion-sm rounded-r-tarjeta border border-l-0 border-borde bg-principal-palido px-relleno-sm py-relleno-md text-principal shadow-sutil transition-[opacity,transform,background-color,color,border-color] duration-(--croma-duracion-normal) ease-(--croma-curva) hover:border-borde-principal hover:bg-superficie hover:text-texto focus-visible:[outline:var(--croma-foco-ancho)_solid_var(--croma-color-foco)] focus-visible:[outline-offset:var(--croma-foco-separacion)] motion-reduce:transition-none ${abierto ? "pointer-events-none -translate-x-margen-sm opacity-0" : "translate-x-0 opacity-100"}`}
             >
-                <span className="flex size-8 items-center justify-center rounded-md bg-principal-suave text-principal">
-                    <Smartphone aria-hidden="true" className="size-4" />
+                <Wrench aria-hidden="true" className="size-icono-sm" />
+                <span
+                    className="text-nota font-negrita"
+                    style={{ writingMode: "vertical-rl" }}
+                >
+                    Herramientas
                 </span>
-                Pantalla
             </button>
-        </aside>
+            <aside
+                id="panel-herramientas"
+                aria-label="Herramientas"
+                inert={!abierto}
+                aria-hidden={!abierto}
+                className={`absolute inset-y-0 left-0 z-(--croma-capa-panel) w-ancho-paleta border-r border-r-borde bg-superficie transition-transform duration-(--croma-duracion-panel) ease-(--croma-curva) motion-reduce:transition-none ${abierto ? "translate-x-0" : "pointer-events-none -translate-x-[calc(100%+var(--croma-caja-xs))]"}`}
+            >
+                <button
+                    type="button"
+                    onClick={onAlternar}
+                    aria-label="Cerrar herramientas"
+                    aria-expanded={abierto}
+                    aria-controls="panel-herramientas"
+                    className="absolute top-margen-flotante -right-caja-xs flex h-caja-xl w-caja-xs cursor-pointer items-center justify-center rounded-r-control border border-l-0 border-borde bg-superficie text-principal transition-colors duration-(--croma-duracion-rapida) ease-(--croma-curva) hover:bg-principal-suave focus-visible:[outline:var(--croma-foco-ancho)_solid_var(--croma-color-foco)] focus-visible:[outline-offset:var(--croma-foco-separacion)]"
+                >
+                    <ChevronLeft aria-hidden="true" className="size-icono-sm" />
+                </button>
+
+                <div className="flex h-full flex-col overflow-y-auto px-relleno-lg py-relleno-2xl">
+                    <h2 className="m-0 estilo-etiqueta-md text-texto">
+                        Herramientas
+                    </h2>
+                    <p className="mx-0 mt-margen-xs mb-margen-lg estilo-cuerpo-sm text-texto-secundario">
+                        Clic o arrastrar al lienzo
+                    </p>
+                    <p className="mx-0 mt-0 mb-margen-sm estilo-etiqueta-sm tracking-mayusculas text-texto-secundario uppercase">
+                        Pantallas
+                    </p>
+                    <button
+                        type="button"
+                        aria-label="Pantalla"
+                        aria-describedby="herramienta-pantalla-descripcion"
+                        className="flex w-full cursor-pointer items-start gap-separacion-md rounded-tarjeta border border-borde-campo bg-fondo p-relleno-md text-left text-texto [transition:var(--croma-duracion-rapida)] hover:border-principal-tenue hover:bg-principal-palido hover:[transform:translateY(var(--croma-elevacion-hover-sutil))] max-celular:gap-separacion-sm max-celular:p-relleno-sm"
+                        onClick={onAgregarPantalla}
+                        draggable
+                        onDragStart={(evento) => {
+                            evento.dataTransfer.setData(
+                                "application/x-croma-elemento",
+                                "pantalla",
+                            );
+                            evento.dataTransfer.effectAllowed = "copy";
+                        }}
+                    >
+                        <span className="grid size-caja-md place-items-center rounded-control bg-principal-suave text-principal">
+                            <Smartphone aria-hidden="true" className="size-icono-lg" />
+                        </span>
+                        <span>
+                            <strong className="block estilo-etiqueta-sm">Pantalla</strong>
+                            <small id="herramienta-pantalla-descripcion" className="mt-margen-2xs block estilo-compacto-sm text-texto-secundario">Una vista de la aplicación</small>
+                        </span>
+                    </button>
+                </div>
+            </aside>
+        </>
     );
 }

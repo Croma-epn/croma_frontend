@@ -5,7 +5,7 @@ test('CA01 - Acceso exitoso al formulario de registro', async ({ page }) => {
     await page.goto('http://localhost:3000/autenticacion/inicio-sesion');
 
     // Cuando pulsa el enlace para crear una cuenta.
-    await page.getByRole('link', { name: 'Crear cuenta', exact: true }).click();
+    await page.getByRole('link', { name: 'Crear una cuenta', exact: true }).click();
 
     // Entonces aparece el encabezado del formulario de registro.
     await expect(

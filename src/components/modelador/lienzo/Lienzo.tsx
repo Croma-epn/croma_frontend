@@ -1,10 +1,6 @@
 "use client";
 
-import {
-    Background,
-    BackgroundVariant,
-    ReactFlow,
-} from "@xyflow/react";
+import { ReactFlow } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Grid2X2, Smartphone } from "lucide-react";
 
@@ -87,7 +83,7 @@ export const Lienzo = ({
 
     return (
         <div
-            className="relative h-full w-full bg-fondo"
+            className="relative h-full w-full bg-fondo [background-image:radial-gradient(var(--croma-color-lienzo-punto)_var(--croma-lienzo-punto),transparent_var(--croma-lienzo-punto))] [background-size:var(--croma-lienzo-cuadricula)_var(--croma-lienzo-cuadricula)]"
             onDragOver={permitirSoltar}
             onDrop={soltarElemento}
             ref={contenedorLienzo}
@@ -98,7 +94,7 @@ export const Lienzo = ({
                     instanciaReactFlow.current = instancia;
                 }}
                 onNodesChange={onActualizarPantallas}
-                style={{ colorScheme: "light" }}
+                forceColorMode="light"
                 nodes={pantallas}
                 nodeTypes={tiposDeNodo}
                 nodesFocusable={false}
@@ -115,14 +111,6 @@ export const Lienzo = ({
                 panActivationKeyCode={null}
                 zoomActivationKeyCode={null}
             >
-                <Background
-                    variant={BackgroundVariant.Dots}
-                    gap={22}
-                    size={2}
-                    color="var(--color-neutro-200)"
-                    bgColor="var(--color-fondo)"
-                />
-
                 <CentradoLienzo
                     nuevoElementoId={nuevoElementoId}
                     contenedor={contenedorLienzo}
@@ -131,23 +119,21 @@ export const Lienzo = ({
 
             {/* Mensaje cuando no hay elementos en el lienzo */}
             {pantallas.length === 0 && (
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
-                    <div className="w-full max-w-85 text-center">
-                        <div className="mx-auto mb-3.5 flex size-14 items-center justify-center rounded-2xl bg-principal-suave text-principal">
-                            <Smartphone aria-hidden="true" className="size-6" />
-                        </div>
-                        <h1 className="font-titulo text-[17px] font-extrabold leading-normal text-texto">
-                            Tu modelo empieza aquí
-                        </h1>
-                        <p className="mt-1.75 text-nota leading-[1.7] text-texto-secundario">
-                            Haz clic o arrastra «Pantalla» desde «Herramientas» para colocar la primera pantalla.
-                        </p>
+                <div className="pointer-events-none absolute top-1/2 left-1/2 [width:min(var(--croma-ancho-lienzo-vacio),var(--croma-ancho-lienzo-vacio-max))] -translate-1/2 text-center">
+                    <div className="mx-auto mt-0 mb-margen-lg grid size-caja-xl place-items-center rounded-modal bg-principal-suave text-principal">
+                        <Smartphone aria-hidden="true" className="size-icono-xl" />
                     </div>
+                    <h1 className="mx-0 mt-0 mb-margen-sm estilo-titulo-lg text-texto">
+                        Tu modelo empieza aquí
+                    </h1>
+                    <p className="m-0 estilo-parrafo-sm text-texto-secundario">
+                        Haz clic o arrastra «Pantalla» desde «Herramientas» para colocar la primera pantalla.
+                    </p>
                 </div>
             )}
 
-            <div className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-2 rounded-md bg-fondo/90 px-2 py-1 text-micro text-texto-secundario">
-                <Grid2X2 aria-hidden="true" className="size-4" />
+            <div className="pointer-events-none absolute right-margen-flotante bottom-[calc(var(--croma-margen-flotante)_+_var(--croma-margen-xs))] z-3 flex items-center gap-separacion-sm estilo-cuerpo-sm text-texto-secundario">
+                <Grid2X2 aria-hidden="true" className="size-icono-lg" />
                 {/* Contador de elementos en el lienzo */}
                 <span>
                     Lienzo de modelado · {pantallas.length}{" "}
