@@ -78,28 +78,46 @@ jobs:
           python manage.py runserver 127.0.0.1:8000 --noreload > "$RUNNER_TEMP/croma-backend.log" 2>&1 &
           curl -fsS --retry 30 --retry-all-errors --retry-delay 1 "$NEXT_PUBLIC_API_URL/docs/" > /dev/null || { cat "$RUNNER_TEMP/croma-backend.log"; exit 1; }
 
-      - name: Crear la cuenta de prueba
+            - name: Preparar cuentas y proyectos de prueba
+        working-directory: croma_backend
         run: |
-          python - <<'PY'
-          import json
+          python manage.py shell <<'PY'
           import os
-          from urllib.request import Request, urlopen
+          from datetime import timedelta
 
-          datos = json.dumps({
-              "nombre": "Croma CI",
-              "correo": os.environ["CROMA_TEST_CORREO"],
-              "contrasena": os.environ["CROMA_TEST_CONTRASENA"],
-          }).encode()
+          from django.contrib.auth import get_user_model
+          from django.utils import timezone
+          from proyectos.models.proyecto import Proyecto
 
-          solicitud = Request(
-              os.environ["NEXT_PUBLIC_API_URL"] + "/usuarios/registro/",
-              data=datos,
-              headers={"Content-Type": "application/json"},
-              method="POST",
+          Usuario = get_user_model()
+
+          usuario_con_proyectos = Usuario.objects.create_user(
+              correo=os.environ["CROMA_TEST_CORREO"],
+              password=os.environ["CROMA_TEST_CONTRASENA"],
+              nombre="Croma CI",
           )
 
-          with urlopen(solicitud, timeout=15) as respuesta:
-              print(f"Cuenta de prueba creada ({respuesta.status})")
+          Usuario.objects.create_user(
+              correo=os.environ["CROMA_TEST_VACIO_CORREO"],
+              password=os.environ["CROMA_TEST_VACIO_CONTRASENA"],
+              nombre="Croma CI sin proyectos",
+          )
+
+          proyecto_antiguo = Proyecto.objects.create(
+              propietario=usuario_con_proyectos,
+              nombre="Biblioteca Digital",
+              descripcion="Permite reservar libros.",
+          )
+
+          Proyecto.objects.create(
+              propietario=usuario_con_proyectos,
+              nombre="Sistema Tutorías",
+              descripcion="Permite agendar tutorías.",
+          )
+
+          Proyecto.objects.filter(pk=proyecto_antiguo.pk).update(
+              actualizado_en=timezone.now() - timedelta(days=1),
+          )
           PY
 
       - name: Instalar frontend y Chromium
