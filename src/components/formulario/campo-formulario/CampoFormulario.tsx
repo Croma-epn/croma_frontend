@@ -60,9 +60,9 @@ export const CampoFormulario = ({ etiqueta, icono: Icono, id, error, aviso, acci
                     {contador}{propiedades.maxLength !== undefined ? `/${propiedades.maxLength}` : ''} caracteres
                 </p>
             )}
-            <p id={id ? `${id}-mensaje` : undefined} role="status" className={`min-h-alto-mensaje estilo-cuerpo-sm ${error ? 'text-error' : 'font-semi text-advertencia-texto'}`}>
+            <p id={id ? `${id}-mensaje` : undefined} role="status" className={`min-h-alto-mensaje estilo-cuerpo-sm ${error ? 'text-error' : 'text-advertencia-texto'}`}>
                 {mensaje && !error && <LuInfo aria-hidden="true" className="mr-margen-xs inline-block size-icono-xs align-[calc(-2*var(--croma-ajuste-optico))] text-advertencia-icono" />}
-                {mensaje}
+                {error || (aviso && <span className="font-semi">{aviso}</span>)}
             </p>
         </div>
     );

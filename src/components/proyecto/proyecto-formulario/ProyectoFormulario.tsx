@@ -12,6 +12,7 @@ import { useProyectoBorradorStore } from "@/store/proyecto/proyecto-borrador.sto
 import { useRouter } from "next/navigation";
 import { crearProyecto as solicitarCreacionProyecto } from "@/actions/proyecto/crear-proyecto";
 import { toast } from "@/components/ui/toast";
+import { MAX_DESCRIPCION_PROYECTO, MAX_NOMBRE_PROYECTO } from "@/lib/limites-proyecto";
 
 interface ProyectoFormularioDatos {
     nombre: string;
@@ -207,10 +208,10 @@ export const ProyectoFormulario = () => {
                                 icono={LuFolder}
                                 placeholder="Ej. Sistema de tutorías"
                                 required
-                                maxLength={30}
+                                maxLength={MAX_NOMBRE_PROYECTO}
                                 contador={nombre.length}
                                 error={errors.nombre?.message}
-                                aviso={nombre.length === 30 ? "Alcanzaste el máximo de 30 caracteres." : undefined}
+                                aviso={nombre.length === MAX_NOMBRE_PROYECTO ? `Alcanzaste el máximo de ${MAX_NOMBRE_PROYECTO} caracteres.` : undefined}
                             />
                         </div>
 
@@ -225,10 +226,10 @@ export const ProyectoFormulario = () => {
                             icono={LuAlignLeft}
                             placeholder="¿Para qué sirve la aplicación y a quién está dirigida?"
                             multilinea
-                            maxLength={150}
+                            maxLength={MAX_DESCRIPCION_PROYECTO}
                             contador={descripcion.length}
                             error={errors.descripcion?.message}
-                            aviso={descripcion.length === 150 ? "Alcanzaste el máximo de 150 caracteres." : undefined}
+                            aviso={descripcion.length === MAX_DESCRIPCION_PROYECTO ? `Alcanzaste el máximo de ${MAX_DESCRIPCION_PROYECTO} caracteres.` : undefined}
                         />
 
                         <div className="mb-margen-2xs grid gap-separacion-sm">

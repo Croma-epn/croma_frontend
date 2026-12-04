@@ -1,7 +1,9 @@
 import { CampoFormulario } from "@/components/formulario/campo-formulario/CampoFormulario";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Proyecto } from "@/interfaces/proyecto/proyecto";
+import { MAX_DESCRIPCION_PROYECTO, MAX_NOMBRE_PROYECTO } from "@/lib/limites-proyecto";
 import Image from "next/image";
+import { useForm, useWatch } from "react-hook-form";
 import { LuAlignLeft, LuFolder, LuImage, LuX } from "react-icons/lu";
 
 interface DialogoEditarProyectoProps {
@@ -15,6 +17,12 @@ export const DialogoEditarProyecto = ({
     abierto,
     onAbiertoChange
 }: DialogoEditarProyectoProps) => {
+    const { register, control, formState: { errors } } = useForm<Pick<Proyecto, "nombre" | "descripcion">>({
+        mode: "all",
+        defaultValues: { nombre: proyecto.nombre, descripcion: proyecto.descripcion },
+    });
+    const [nombre, descripcion] = useWatch({ control, name: ["nombre", "descripcion"] });
+
     return (
         <Dialog open={abierto} onOpenChange={onAbiertoChange}>
             <DialogContent
@@ -49,18 +57,28 @@ export const DialogoEditarProyecto = ({
 
                 <CampoFormulario
                     id="editar-nombre-proyecto"
+                    {...register("nombre", {
+                        validate: (valor) =>
+                            !!valor.trim() || "El nombre del proyecto es obligatorio.",
+                    })}
                     etiqueta="Nombre del proyecto"
                     icono={LuFolder}
-                    defaultValue={proyecto.nombre}
                     required
+                    maxLength={MAX_NOMBRE_PROYECTO}
+                    contador={nombre.length}
+                    error={errors.nombre?.message}
+                    aviso={nombre.length >= MAX_NOMBRE_PROYECTO ? `Alcanzaste el máximo de ${MAX_NOMBRE_PROYECTO} caracteres.` : undefined}
                 />
 
                 <CampoFormulario
                     id="editar-descripcion-proyecto"
+                    {...register("descripcion")}
                     etiqueta="Descripción"
                     icono={LuAlignLeft}
-                    defaultValue={proyecto.descripcion}
                     multilinea
+                    maxLength={MAX_DESCRIPCION_PROYECTO}
+                    contador={descripcion.length}
+                    aviso={descripcion.length >= MAX_DESCRIPCION_PROYECTO ? `Alcanzaste el máximo de ${MAX_DESCRIPCION_PROYECTO} caracteres.` : undefined}
                 />
 
                 <div className="grid gap-separacion-sm">
