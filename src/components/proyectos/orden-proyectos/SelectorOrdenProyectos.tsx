@@ -16,10 +16,10 @@ const etiquetas: Record<OrdenProyectos, string> = {
     antiguos: "Más antiguos",
 };
 
-export function SelectorOrdenProyectos({ orden, onCambiar }: {
+export const SelectorOrdenProyectos = ({ orden, onCambiar }: {
     orden: OrdenProyectos;
     onCambiar: (orden: OrdenProyectos) => void;
-}) {
+}) => {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger
