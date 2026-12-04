@@ -11,7 +11,13 @@ const formatoFecha = new Intl.DateTimeFormat("es-EC", {
     timeZone: "America/Guayaquil",
 });
 
-export const FilaProyecto = ({ proyecto }: { proyecto: Proyecto }) => {
+export const FilaProyecto = ({
+    proyecto,
+    onEditar,
+}: {
+    proyecto: Proyecto;
+    onEditar: () => void;
+}) => {
     const iniciales = proyecto.nombre
         .trim()
         .split(/\s+/)
@@ -70,7 +76,7 @@ export const FilaProyecto = ({ proyecto }: { proyecto: Proyecto }) => {
 
             <div className="flex flex-none items-center gap-separacion-xs">
                 <div className="relative flex-none">
-                    <MenuProyecto nombreProyecto={proyecto.nombre} compacto />
+                    <MenuProyecto nombreProyecto={proyecto.nombre} onEditar={onEditar} compacto />
                 </div>
 
                 <LuChevronRight

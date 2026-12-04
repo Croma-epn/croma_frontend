@@ -10,7 +10,13 @@ const formatoFecha = new Intl.DateTimeFormat("es-EC", {
     timeZone: "America/Guayaquil",
 });
 
-export const TarjetaProyecto = ({ proyecto }: { proyecto: Proyecto }) => {
+export const TarjetaProyecto = ({
+    proyecto,
+    onEditar,
+}: {
+    proyecto: Proyecto;
+    onEditar: () => void;
+}) => {
     const iniciales = proyecto.nombre
         .trim()
         .split(/\s+/)
@@ -54,7 +60,7 @@ export const TarjetaProyecto = ({ proyecto }: { proyecto: Proyecto }) => {
                         </Link>
                     </h3>
                     <div className="relative flex-none">
-                        <MenuProyecto nombreProyecto={proyecto.nombre} />
+                        <MenuProyecto nombreProyecto={proyecto.nombre} onEditar={onEditar} />
                     </div>
                 </div>
 
