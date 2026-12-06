@@ -63,7 +63,7 @@ test('CA01 - Muestra los proyectos con su portada o iniciales en el tablero por 
         page.getByText(`${listado.total} ${unidad}`, { exact: true }),
     ).toBeVisible();
 
-    const tarjetas = page.locator('a[href^="/proyecto/"]:not([href="/proyecto/crear"])');
+    const tarjetas = page.getByRole('article');
     await expect(tarjetas).toHaveCount(listado.total);
 
     const formatoFecha = new Intl.DateTimeFormat('es-EC', {
@@ -75,7 +75,7 @@ test('CA01 - Muestra los proyectos con su portada o iniciales en el tablero por 
 
     // Y cada proyecto muestra su portada o sus iniciales, junto con sus datos.
     for (const proyecto of listado.proyectos) {
-        const tarjeta = page.locator(`a[href="/proyecto/${proyecto.id}"]`);
+        const tarjeta = tarjetas.filter({ has: page.locator(`a[href="/proyecto/${proyecto.id}"]`) });
 
         await expect(
             tarjeta.getByRole('heading', { name: proyecto.nombre, exact: true }),
@@ -270,7 +270,7 @@ test('CA07 - Muestra el estado de búsqueda sin resultados', async ({ page }) =>
 
 test('CA08 - Ordena los proyectos por fecha y conserva el orden al recargar', async ({ page }) => {
     // Dado que el estudiante está en "Mis proyectos" y ve sus tarjetas.
-    const tarjetas = page.locator('a[href^="/proyecto/"]:not([href="/proyecto/crear"])');
+    const tarjetas = page.getByRole('article');
     const fechas = tarjetas.locator('time');
     const botonOrden = page.getByRole('button', { name: /^Ordenar por:/ });
 
