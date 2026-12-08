@@ -5,8 +5,8 @@ import type { OnNodesChange } from "@xyflow/react";
 import { Lienzo } from "./lienzo/Lienzo";
 import { PanelHerramientas } from "./panel-herramientas/PanelHerramientas";
 import { useRef, useState } from "react";
-import { agregarControl } from "@/modelador/croma/agregarControl";
-import { CampoTextoCroma } from "@/modelador/croma/CampoTextoCroma";
+import { agregarControl, type TipoControlCroma } from "@/modelador/croma/agregarControl";
+import { proyectarPantalla } from "./elementos/proyectarPantalla";
 import { PantallaCroma } from "@/modelador/croma/PantallaCroma";
 import { ProyectoCroma } from "@/modelador/croma/ProyectoCroma";
 import { VisualCroma } from "@/modelador/croma/VisualCroma";
@@ -95,40 +95,28 @@ export const Modelador = () => {
         })));
     };
 
-    const agregarCampoTextoEnPantalla = (pantallaId: string, formularioId?: string) => {
+    const agregarControlEnDestino = (tipo: TipoControlCroma, pantallaId: string, formularioId?: string) => {
         const proyecto = proyectoActual.current;
         if (!proyecto) return;
 
-        const resultado = agregarControl(proyecto, "texto", pantallaId, formularioId);
-        if (!resultado.ok || !resultado.formulario) return;
-        const { control: campo, formulario, formularioNuevo } = resultado;
-
-        const formularioEnLienzo = {
-            id: formulario.id,
-            texto: formulario.textoVisible,
-            campos: formulario.viewComponentParts
-                .filter((parte) => parte instanceof CampoTextoCroma)
-                .map((parte) => ({ id: parte.id, texto: parte.textoVisible })),
-        };
+        const resultado = agregarControl(proyecto, tipo, pantallaId, formularioId);
+        if (!resultado.ok) return;
+        const elementos = proyectarPantalla(resultado.pantalla, proyecto.visuales);
 
         setPantallas((actuales) => actuales.map((nodo) => nodo.id === pantallaId
             ? {
                 ...nodo,
                 data: {
                     ...nodo.data,
-                    formularios: formularioNuevo
-                        ? [...(nodo.data.formularios ?? []), formularioEnLienzo]
-                        : nodo.data.formularios?.map((actual) =>
-                            actual.id === formularioEnLienzo.id ? formularioEnLienzo : actual,
-                        ),
-                    elementoSeleccionadoId: campo.id,
+                    elementos,
+                    elementoSeleccionadoId: resultado.control.id,
                 },
             }
             : nodo,
         ));
     };
 
-    const agregarCampoTexto = () => {
+    const agregarControlPorClic = (tipo: TipoControlCroma) => {
         const pantallaSeleccionada = pantallas.find((pantalla) => pantalla.selected);
         if (!pantallaSeleccionada) {
             toast.add({
@@ -139,10 +127,11 @@ export const Modelador = () => {
         }
 
         const elementoId = pantallaSeleccionada.data.elementoSeleccionadoId;
-        const formulario = pantallaSeleccionada.data.formularios?.find((actual) =>
-            actual.id === elementoId || actual.campos.some((campo) => campo.id === elementoId),
+        const formulario = pantallaSeleccionada.data.elementos?.find((actual) =>
+            actual.tipo === "formulario" &&
+            (actual.id === elementoId || actual.controles.some((control) => control.id === elementoId)),
         );
-        agregarCampoTextoEnPantalla(pantallaSeleccionada.id, formulario?.id);
+        agregarControlEnDestino(tipo, pantallaSeleccionada.id, tipo === "contenido" ? undefined : formulario?.id);
     };
 
     return (
@@ -151,7 +140,7 @@ export const Modelador = () => {
                 abierto={herramientasAbiertas}
                 onAlternar={() => setHerramientasAbiertas((actual) => !actual)}
                 onAgregarPantalla={() => agregarPantalla()}
-                onAgregarCampoTexto={agregarCampoTexto}
+                onAgregarControl={agregarControlPorClic}
             />
 
             <section

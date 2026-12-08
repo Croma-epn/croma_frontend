@@ -1,20 +1,20 @@
-import type { LucideIcon } from "lucide-react";
+import type { ControlEnLienzo } from "@/interfaces/modelador/elementos/pantalla";
+import { herramientasControl } from "./controles";
 
 interface FilaControlProps {
-    id: string;
-    icono: LucideIcon;
-    texto: string;
-    etiquetaTipo: string;
+    control: ControlEnLienzo;
     seleccionada?: boolean;
 }
 
 export function FilaControl({
-    id,
-    icono: Icono,
-    texto,
-    etiquetaTipo,
+    control,
     seleccionada = false,
 }: FilaControlProps) {
+    const { id, texto, tipo } = control;
+    const { icono: Icono, nombre } = herramientasControl[tipo === "envio" ? "boton" : tipo];
+    const etiquetaTipo = tipo === "boton" ? "Botón · navega"
+        : tipo === "envio" ? "Botón · envía datos"
+        : nombre;
     return (
         <li>
             <button

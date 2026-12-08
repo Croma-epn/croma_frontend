@@ -1,4 +1,4 @@
-import { ClipboardList, TextCursorInput } from "lucide-react";
+import { ClipboardList } from "lucide-react";
 import type { FormularioEnLienzo } from "@/interfaces/modelador/elementos/pantalla";
 import { FilaControl } from "./FilaControl";
 
@@ -27,14 +27,11 @@ export function Formulario({ formulario, elementoSeleccionadoId }: FormularioPro
                 </span>
             </button>
             <ul className="mt-margen-xs flex list-none flex-col gap-separacion-xs ps-relleno-lg">
-                {formulario.campos.map((campo) => (
+                {formulario.controles.map((control) => (
                     <FilaControl
-                        key={campo.id}
-                        id={campo.id}
-                        icono={TextCursorInput}
-                        texto={campo.texto}
-                        etiquetaTipo="Campo de texto"
-                        seleccionada={campo.id === elementoSeleccionadoId}
+                        key={control.id}
+                        control={control}
+                        seleccionada={control.id === elementoSeleccionadoId}
                     />
                 ))}
             </ul>

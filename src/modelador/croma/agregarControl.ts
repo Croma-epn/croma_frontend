@@ -74,7 +74,7 @@ export function agregarControl(
         const orden = siguienteOrden(proyecto, elementosPantalla);
         pantalla.viewElements.push(control);
         proyecto.visuales.push(new VisualCroma(control, { orden }));
-        return { ok: true, control, formulario, formularioNuevo: false } as const;
+        return { ok: true, pantalla, control, formulario, formularioNuevo: false } as const;
     }
 
     if (tipo === "boton") {
@@ -86,7 +86,7 @@ export function agregarControl(
             : elementosPantalla);
         control.viewElement.viewElementEvents.push(control);
         proyecto.visuales.push(new VisualCroma(control, { orden }));
-        return { ok: true, control, formulario, formularioNuevo: false } as const;
+        return { ok: true, pantalla, control, formulario, formularioNuevo: false } as const;
     }
 
     const numeroFormulario = primerNumeroLibre(nombres, "frm");
@@ -107,5 +107,5 @@ export function agregarControl(
         proyecto.visuales.push(new VisualCroma(destino, { orden: ordenFormulario }));
     }
     proyecto.visuales.push(new VisualCroma(control, { orden }));
-    return { ok: true, control, formulario: destino, formularioNuevo: !formulario } as const;
+    return { ok: true, pantalla, control, formulario: destino, formularioNuevo: !formulario } as const;
 }

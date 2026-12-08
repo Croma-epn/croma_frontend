@@ -1,12 +1,13 @@
 import { Smartphone } from "lucide-react";
-import type { FormularioEnLienzo } from "@/interfaces/modelador/elementos/pantalla";
+import type { ElementoEnLienzo } from "@/interfaces/modelador/elementos/pantalla";
 import { Formulario } from "./Formulario";
+import { FilaControl } from "./FilaControl";
 
 interface PantallaProps {
     codigo: string;
     nombre: string;
     seleccionada?: boolean;
-    formularios?: FormularioEnLienzo[];
+    elementos?: ElementoEnLienzo[];
     elementoSeleccionadoId?: string;
 }
 
@@ -15,7 +16,7 @@ export const Pantalla = ({
     codigo,
     nombre,
     seleccionada = false,
-    formularios = [],
+    elementos = [],
     elementoSeleccionadoId,
 }: PantallaProps) => {
     return (
@@ -35,17 +36,23 @@ export const Pantalla = ({
                     {codigo}
                 </p>
             </div>
-            {formularios.length === 0 ? (
+            {elementos.length === 0 ? (
                 <p className="m-0 estilo-nota-sm text-texto-secundario">
                     Arrastra componentes aquí
                 </p>
             ) : (
                 <ul className="m-0 flex list-none flex-col gap-separacion-md p-0">
-                    {formularios.map((formulario) => (
+                    {elementos.map((elemento) => elemento.tipo === "formulario" ? (
                         <Formulario
-                            key={formulario.id}
-                            formulario={formulario}
+                            key={elemento.id}
+                            formulario={elemento}
                             elementoSeleccionadoId={elementoSeleccionadoId}
+                        />
+                    ) : (
+                        <FilaControl
+                            key={elemento.id}
+                            control={elemento}
+                            seleccionada={elemento.id === elementoSeleccionadoId}
                         />
                     ))}
                 </ul>

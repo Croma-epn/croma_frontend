@@ -23,7 +23,7 @@ const PantallaNodo = ({ data, selected }: NodeProps<NodoPantalla>) => {
             codigo={data.codigo}
             nombre={data.nombre}
             seleccionada={selected}
-            formularios={data.formularios}
+            elementos={data.elementos}
             elementoSeleccionadoId={selected ? data.elementoSeleccionadoId : undefined}
         />
     );
