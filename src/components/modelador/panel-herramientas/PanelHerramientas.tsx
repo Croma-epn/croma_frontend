@@ -1,17 +1,21 @@
 "use client";
 
-import { ChevronLeft, Smartphone, Wrench } from "lucide-react";
+import { ChevronLeft, Smartphone, TextCursorInput, Wrench } from "lucide-react";
+
+const estiloHerramienta = "flex w-full cursor-pointer items-start gap-separacion-md rounded-tarjeta border border-borde-campo bg-fondo p-relleno-md text-left text-texto [transition:var(--croma-duracion-rapida)] hover:border-principal-tenue hover:bg-principal-palido hover:[transform:translateY(var(--croma-elevacion-hover-sutil))] max-celular:gap-separacion-sm max-celular:p-relleno-sm";
 
 interface PanelHerramientasProps {
     abierto: boolean;
     onAlternar: () => void;
     onAgregarPantalla: () => void;
+    onAgregarCampoTexto: () => void;
 }
 
 export const PanelHerramientas = ({
     abierto,
     onAlternar,
     onAgregarPantalla,
+    onAgregarCampoTexto,
 }: PanelHerramientasProps) => {
 
     return (
@@ -66,7 +70,7 @@ export const PanelHerramientas = ({
                         type="button"
                         aria-label="Pantalla"
                         aria-describedby="herramienta-pantalla-descripcion"
-                        className="flex w-full cursor-pointer items-start gap-separacion-md rounded-tarjeta border border-borde-campo bg-fondo p-relleno-md text-left text-texto [transition:var(--croma-duracion-rapida)] hover:border-principal-tenue hover:bg-principal-palido hover:[transform:translateY(var(--croma-elevacion-hover-sutil))] max-celular:gap-separacion-sm max-celular:p-relleno-sm"
+                        className={estiloHerramienta}
                         onClick={onAgregarPantalla}
                         draggable
                         onDragStart={(evento) => {
@@ -83,6 +87,24 @@ export const PanelHerramientas = ({
                         <span>
                             <strong className="block estilo-etiqueta-sm">Pantalla</strong>
                             <small id="herramienta-pantalla-descripcion" className="mt-margen-2xs block estilo-compacto-sm text-texto-secundario">Una vista de la aplicación</small>
+                        </span>
+                    </button>
+                    <p className="mx-0 mt-margen-lg mb-margen-sm estilo-etiqueta-sm tracking-mayusculas text-texto-secundario uppercase">
+                        Controles
+                    </p>
+                    <button
+                        type="button"
+                        aria-labelledby="herramienta-campo-texto"
+                        aria-describedby="herramienta-campo-texto-descripcion"
+                        className={estiloHerramienta}
+                        onClick={onAgregarCampoTexto}
+                    >
+                        <span className="grid size-caja-md place-items-center rounded-control bg-principal-suave text-principal">
+                            <TextCursorInput aria-hidden="true" className="size-icono-lg" />
+                        </span>
+                        <span>
+                            <strong id="herramienta-campo-texto" className="block estilo-etiqueta-sm">Campo de texto</strong>
+                            <small id="herramienta-campo-texto-descripcion" className="mt-margen-2xs block estilo-compacto-sm text-texto-secundario">Para escribir un dato</small>
                         </span>
                     </button>
                 </div>

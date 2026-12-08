@@ -1,13 +1,23 @@
 import { Smartphone } from "lucide-react";
+import type { FormularioEnLienzo } from "@/interfaces/modelador/elementos/pantalla";
+import { Formulario } from "./Formulario";
 
 interface PantallaProps {
     codigo: string;
     nombre: string;
     seleccionada?: boolean;
+    formularios?: FormularioEnLienzo[];
+    elementoSeleccionadoId?: string;
 }
 
 // .screen-node y .node-head del prototipo (croma-tokens/design-system/RECETAS.md, «Pantalla en el lienzo»).
-export const Pantalla = ({ codigo, nombre, seleccionada = false }: PantallaProps) => {
+export const Pantalla = ({
+    codigo,
+    nombre,
+    seleccionada = false,
+    formularios = [],
+    elementoSeleccionadoId,
+}: PantallaProps) => {
     return (
         <div
             className={`min-h-(--croma-nodo-alto-min) w-(--croma-nodo-ancho) rounded-tarjeta bg-superficie px-relleno-md py-relleno-sm [transition:border-color_var(--croma-duracion-rapida),box-shadow_var(--croma-duracion-rapida)]
@@ -25,6 +35,21 @@ export const Pantalla = ({ codigo, nombre, seleccionada = false }: PantallaProps
                     {codigo}
                 </p>
             </div>
+            {formularios.length === 0 ? (
+                <p className="m-0 estilo-nota-sm text-texto-secundario">
+                    Arrastra componentes aquí
+                </p>
+            ) : (
+                <ul className="m-0 flex list-none flex-col gap-separacion-md p-0">
+                    {formularios.map((formulario) => (
+                        <Formulario
+                            key={formulario.id}
+                            formulario={formulario}
+                            elementoSeleccionadoId={elementoSeleccionadoId}
+                        />
+                    ))}
+                </ul>
+            )}
         </div>
     );
 };

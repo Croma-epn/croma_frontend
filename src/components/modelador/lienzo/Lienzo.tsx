@@ -23,6 +23,8 @@ const PantallaNodo = ({ data, selected }: NodeProps<NodoPantalla>) => {
             codigo={data.codigo}
             nombre={data.nombre}
             seleccionada={selected}
+            formularios={data.formularios}
+            elementoSeleccionadoId={selected ? data.elementoSeleccionadoId : undefined}
         />
     );
 };
@@ -35,12 +37,14 @@ interface LienzoProps {
     pantallas: NodoPantalla[];
     onAgregarPantalla: (posicion: NodoPantalla["position"]) => void;
     onActualizarPantallas: OnNodesChange<NodoPantalla>;
+    onSeleccionar: (pantallaId?: string, elementoId?: string) => void;
 }
 
 export const Lienzo = ({
     pantallas,
     onAgregarPantalla,
     onActualizarPantallas,
+    onSeleccionar,
 }: LienzoProps) => {
 
     const instanciaReactFlow =
@@ -94,6 +98,13 @@ export const Lienzo = ({
                     instanciaReactFlow.current = instancia;
                 }}
                 onNodesChange={onActualizarPantallas}
+                onNodeClick={(evento, nodo) => {
+                    const elemento = evento.target instanceof Element
+                        ? evento.target.closest<HTMLElement>("[data-elemento-id]")
+                        : null;
+                    onSeleccionar(nodo.id, elemento?.dataset.elementoId);
+                }}
+                onPaneClick={() => onSeleccionar()}
                 forceColorMode="light"
                 nodes={pantallas}
                 nodeTypes={tiposDeNodo}
