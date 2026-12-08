@@ -12,19 +12,40 @@ import type {
 import type { NodoPantalla } from "@/interfaces/modelador/elementos/pantalla";
 import type { DragEvent } from "react";
 import { Pantalla } from "@/components/modelador/elementos/Pantalla";
-import { useRef } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { CentradoLienzo } from "../centrado-lienzo/CentradoLienzo";
+import type { TipoControlCroma } from "@/modelador/croma/agregarControl";
+import { obtenerControlArrastrado } from "../arrastreControl";
+import { toast } from "@/components/ui/toast";
 
+const DestinoArrastreContexto = createContext<string | undefined>(undefined);
+const avisoFueraDePantalla = "Suelta el componente dentro de una pantalla.";
+const avisoContenidoEnFormulario = "«Contenido» va directo en la pantalla.";
+
+function obtenerDestinoControl(objetivo: EventTarget, tipo: TipoControlCroma) {
+    const elemento = objetivo instanceof Element ? objetivo : null;
+    const pantallaId = elemento?.closest<HTMLElement>("[data-pantalla-id]")?.dataset.pantallaId;
+    const formularioId = elemento?.closest<HTMLElement>("[data-formulario-id]")?.dataset.formularioId;
+
+    if (!pantallaId) return { aviso: avisoFueraDePantalla } as const;
+    if (tipo === "contenido" && formularioId) {
+        return { aviso: avisoContenidoEnFormulario } as const;
+    }
+    return { pantallaId, formularioId } as const;
+}
 
 // PantallaNodo recibe la selección de React Flow y la pasa al componente visual
-const PantallaNodo = ({ data, selected }: NodeProps<NodoPantalla>) => {
+const PantallaNodo = ({ id, data, selected }: NodeProps<NodoPantalla>) => {
+    const destinoArrastreId = useContext(DestinoArrastreContexto);
     return (
         <Pantalla
+            id={id}
             codigo={data.codigo}
             nombre={data.nombre}
             seleccionada={selected}
             elementos={data.elementos}
             elementoSeleccionadoId={selected ? data.elementoSeleccionadoId : undefined}
+            destinoArrastreId={destinoArrastreId}
         />
     );
 };
@@ -38,6 +59,7 @@ interface LienzoProps {
     onAgregarPantalla: (posicion: NodoPantalla["position"]) => void;
     onActualizarPantallas: OnNodesChange<NodoPantalla>;
     onSeleccionar: (pantallaId?: string, elementoId?: string) => void;
+    onSoltarControl: (tipo: TipoControlCroma, pantallaId: string, formularioId?: string) => void;
 }
 
 export const Lienzo = ({
@@ -45,12 +67,55 @@ export const Lienzo = ({
     onAgregarPantalla,
     onActualizarPantallas,
     onSeleccionar,
+    onSoltarControl,
 }: LienzoProps) => {
 
     const instanciaReactFlow =
         useRef<ReactFlowInstance<NodoPantalla> | null>(null);
 
+    const [destinoArrastreId, setDestinoArrastreId] = useState<string>();
+    const avisoArrastre = useRef<string | undefined>(undefined);
+    const contenedorLienzo = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        const actualizarFueraDelLienzo = (evento: globalThis.DragEvent) => {
+            if (evento.target instanceof Node && !contenedorLienzo.current?.contains(evento.target)) {
+                avisoArrastre.current = undefined;
+                setDestinoArrastreId(undefined);
+            }
+        };
+        const finalizarArrastre = () => {
+            // Un destino prohibido puede terminar sin drop. El último dragover conserva el motivo.
+            if (avisoArrastre.current) {
+                toast.add({ title: avisoArrastre.current, type: "info" });
+            }
+            avisoArrastre.current = undefined;
+            setDestinoArrastreId(undefined);
+        };
+        window.addEventListener("dragover", actualizarFueraDelLienzo, true);
+        window.addEventListener("dragend", finalizarArrastre, true);
+        return () => {
+            window.removeEventListener("dragover", actualizarFueraDelLienzo, true);
+            window.removeEventListener("dragend", finalizarArrastre, true);
+        };
+    }, []);
+
     const permitirSoltar = (evento: DragEvent<HTMLDivElement>) => {
+        const control = obtenerControlArrastrado(evento.dataTransfer);
+        if (control) {
+            evento.preventDefault();
+            const destino = obtenerDestinoControl(evento.target, control);
+            if ("aviso" in destino) {
+                avisoArrastre.current = destino.aviso;
+                setDestinoArrastreId(undefined);
+                evento.dataTransfer.dropEffect = "none";
+            } else {
+                avisoArrastre.current = undefined;
+                setDestinoArrastreId(destino.formularioId ?? destino.pantallaId);
+                evento.dataTransfer.dropEffect = "copy";
+            }
+            return;
+        }
         if (
             !evento.dataTransfer.types.includes(
                 "application/x-croma-elemento",
@@ -63,7 +128,25 @@ export const Lienzo = ({
         evento.dataTransfer.dropEffect = "copy";
     };
 
+    const limpiarAlSalir = (evento: DragEvent<HTMLDivElement>) => {
+        if (evento.relatedTarget instanceof Node && evento.currentTarget.contains(evento.relatedTarget)) return;
+        setDestinoArrastreId(undefined);
+    };
+
     const soltarElemento = (evento: DragEvent<HTMLDivElement>) => {
+        const control = obtenerControlArrastrado(evento.dataTransfer);
+        if (control) {
+            evento.preventDefault();
+            avisoArrastre.current = undefined;
+            setDestinoArrastreId(undefined);
+            const destino = obtenerDestinoControl(evento.target, control);
+            if ("aviso" in destino) {
+                toast.add({ title: destino.aviso, type: "info" });
+            } else {
+                onSoltarControl(control, destino.pantallaId, destino.formularioId);
+            }
+            return;
+        }
         evento.preventDefault();
 
         const tipo = evento.dataTransfer.getData(
@@ -82,51 +165,53 @@ export const Lienzo = ({
         onAgregarPantalla(posicion);
     };
 
-    const contenedorLienzo = useRef<HTMLDivElement | null>(null);
     const nuevoElementoId = pantallas[pantallas.length - 1]?.id;
 
     return (
         <div
             className="relative h-full w-full bg-fondo [background-image:radial-gradient(var(--croma-color-lienzo-punto)_var(--croma-lienzo-punto),transparent_var(--croma-lienzo-punto))] [background-size:var(--croma-lienzo-cuadricula)_var(--croma-lienzo-cuadricula)]"
             onDragOver={permitirSoltar}
+            onDragLeave={limpiarAlSalir}
             onDrop={soltarElemento}
             ref={contenedorLienzo}
         >
-            <ReactFlow<NodoPantalla>
-                nodeOrigin={[0.5, 0.5]}
-                onInit={(instancia) => {
-                    instanciaReactFlow.current = instancia;
-                }}
-                onNodesChange={onActualizarPantallas}
-                onNodeClick={(evento, nodo) => {
-                    const elemento = evento.target instanceof Element
-                        ? evento.target.closest<HTMLElement>("[data-elemento-id]")
-                        : null;
-                    onSeleccionar(nodo.id, elemento?.dataset.elementoId);
-                }}
-                onPaneClick={() => onSeleccionar()}
-                forceColorMode="light"
-                nodes={pantallas}
-                nodeTypes={tiposDeNodo}
-                nodesFocusable={false}
-                deleteKeyCode={null}
-                edges={[]}
-                nodesDraggable={false}
-                nodesConnectable={false}
-                elementsSelectable={false}
-                panOnDrag={false}
-                panOnScroll={false}
-                zoomOnScroll={false}
-                zoomOnPinch={false}
-                zoomOnDoubleClick={false}
-                panActivationKeyCode={null}
-                zoomActivationKeyCode={null}
-            >
-                <CentradoLienzo
-                    nuevoElementoId={nuevoElementoId}
-                    contenedor={contenedorLienzo}
-                />
-            </ReactFlow>
+            <DestinoArrastreContexto.Provider value={destinoArrastreId}>
+                <ReactFlow<NodoPantalla>
+                    nodeOrigin={[0.5, 0.5]}
+                    onInit={(instancia) => {
+                        instanciaReactFlow.current = instancia;
+                    }}
+                    onNodesChange={onActualizarPantallas}
+                    onNodeClick={(evento, nodo) => {
+                        const elemento = evento.target instanceof Element
+                            ? evento.target.closest<HTMLElement>("[data-elemento-id]")
+                            : null;
+                        onSeleccionar(nodo.id, elemento?.dataset.elementoId);
+                    }}
+                    onPaneClick={() => onSeleccionar()}
+                    forceColorMode="light"
+                    nodes={pantallas}
+                    nodeTypes={tiposDeNodo}
+                    nodesFocusable={false}
+                    deleteKeyCode={null}
+                    edges={[]}
+                    nodesDraggable={false}
+                    nodesConnectable={false}
+                    elementsSelectable={false}
+                    panOnDrag={false}
+                    panOnScroll={false}
+                    zoomOnScroll={false}
+                    zoomOnPinch={false}
+                    zoomOnDoubleClick={false}
+                    panActivationKeyCode={null}
+                    zoomActivationKeyCode={null}
+                >
+                    <CentradoLienzo
+                        nuevoElementoId={nuevoElementoId}
+                        contenedor={contenedorLienzo}
+                    />
+                </ReactFlow>
+            </DestinoArrastreContexto.Provider>
 
             {/* Mensaje cuando no hay elementos en el lienzo */}
             {pantallas.length === 0 && (

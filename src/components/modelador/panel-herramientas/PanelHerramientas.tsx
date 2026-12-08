@@ -3,6 +3,7 @@
 import { ChevronLeft, Smartphone, Wrench } from "lucide-react";
 import type { TipoControlCroma } from "@/modelador/croma/agregarControl";
 import { herramientasControl, tiposHerramienta } from "../elementos/controles";
+import { formatoControl } from "../arrastreControl";
 
 const estiloHerramienta = "flex w-full cursor-pointer items-start gap-separacion-md rounded-tarjeta border border-borde-campo bg-fondo p-relleno-md text-left text-texto [transition:var(--croma-duracion-rapida)] hover:border-principal-tenue hover:bg-principal-palido hover:[transform:translateY(var(--croma-elevacion-hover-sutil))] max-celular:gap-separacion-sm max-celular:p-relleno-sm";
 
@@ -106,6 +107,11 @@ export const PanelHerramientas = ({
                                     aria-describedby={descripcionId}
                                     className={estiloHerramienta}
                                     onClick={() => onAgregarControl(tipo)}
+                                    draggable
+                                    onDragStart={({ dataTransfer }) => {
+                                        dataTransfer.setData(formatoControl(tipo), tipo);
+                                        dataTransfer.effectAllowed = "copy";
+                                    }}
                                 >
                                     <span className="grid size-caja-md shrink-0 place-items-center rounded-control bg-principal-suave text-principal">
                                         <Icono aria-hidden="true" className="size-icono-lg" />

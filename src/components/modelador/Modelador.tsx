@@ -106,13 +106,14 @@ export const Modelador = () => {
         setPantallas((actuales) => actuales.map((nodo) => nodo.id === pantallaId
             ? {
                 ...nodo,
+                selected: true,
                 data: {
                     ...nodo.data,
                     elementos,
                     elementoSeleccionadoId: resultado.control.id,
                 },
             }
-            : nodo,
+            : nodo.selected ? { ...nodo, selected: false } : nodo,
         ));
     };
 
@@ -152,6 +153,7 @@ export const Modelador = () => {
                     onAgregarPantalla={agregarPantalla}
                     onActualizarPantallas={actualizarPantallas}
                     onSeleccionar={seleccionarElemento}
+                    onSoltarControl={agregarControlEnDestino}
                 />
             </section>
         </main>

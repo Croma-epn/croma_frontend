@@ -5,15 +5,21 @@ import { FilaControl } from "./FilaControl";
 interface FormularioProps {
     formulario: FormularioEnLienzo;
     elementoSeleccionadoId?: string;
+    destinoArrastre?: boolean;
 }
 
-export function Formulario({ formulario, elementoSeleccionadoId }: FormularioProps) {
+export function Formulario({ formulario, elementoSeleccionadoId, destinoArrastre }: FormularioProps) {
     const seleccionado = formulario.id === elementoSeleccionadoId;
 
     return (
         <li
             data-elemento-id={formulario.id}
-            className={`cursor-pointer rounded-control bg-fondo p-relleno-sm ${seleccionado ? "[border:var(--croma-borde-seleccion)_solid_var(--croma-color-principal)] shadow-anillo-borde" : "border border-borde"}`}
+            data-formulario-id={formulario.id}
+            className={`cursor-pointer rounded-control bg-fondo p-relleno-sm ${destinoArrastre
+                ? "[border:var(--croma-borde-seleccion)_dashed_var(--croma-color-principal)]"
+                : seleccionado
+                    ? "[border:var(--croma-borde-seleccion)_solid_var(--croma-color-principal)] shadow-anillo-borde"
+                    : "border border-borde"}`}
         >
             <button
                 type="button"
