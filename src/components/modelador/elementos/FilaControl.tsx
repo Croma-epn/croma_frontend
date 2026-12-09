@@ -1,5 +1,5 @@
 import type { ControlEnLienzo } from "@/interfaces/modelador/elementos/pantalla";
-import { herramientasControl } from "./controles";
+import { herramientasControl } from "@/modelador/presentacion/controles";
 
 interface FilaControlProps {
     control: ControlEnLienzo;

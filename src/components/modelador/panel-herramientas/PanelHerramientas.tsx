@@ -1,9 +1,9 @@
 "use client";
 
 import { ChevronLeft, Smartphone, Wrench } from "lucide-react";
-import type { TipoControlCroma } from "@/modelador/croma/agregarControl";
-import { herramientasControl, tiposHerramienta } from "../elementos/controles";
-import { formatoControl } from "../arrastreControl";
+import { tiposControlCroma, type TipoControlCroma } from "@/modelador/croma/agregarControl";
+import { formatoControl } from "@/modelador/interaccion/arrastreControl";
+import { herramientasControl } from "@/modelador/presentacion/controles";
 
 const estiloHerramienta = "flex w-full cursor-pointer items-start gap-separacion-md rounded-tarjeta border border-borde-campo bg-fondo p-relleno-md text-left text-texto [transition:var(--croma-duracion-rapida)] hover:border-principal-tenue hover:bg-principal-palido hover:[transform:translateY(var(--croma-elevacion-hover-sutil))] max-celular:gap-separacion-sm max-celular:p-relleno-sm";
 
@@ -96,7 +96,7 @@ export const PanelHerramientas = ({
                         Controles
                     </p>
                     <div className="flex flex-col gap-separacion-sm">
-                        {tiposHerramienta.map((tipo) => {
+                        {tiposControlCroma.map((tipo) => {
                             const { icono: Icono, nombre, descripcion } = herramientasControl[tipo];
                             const descripcionId = `herramienta-${tipo}-descripcion`;
                             return (

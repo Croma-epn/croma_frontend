@@ -8,4 +8,3 @@ export const herramientasControl = {
     contenido: { icono: Type, nombre: "Contenido", descripcion: "Título, párrafo, etiqueta, imagen o dato" },
 } satisfies Record<TipoControlCroma, object>;
 
-export const tiposHerramienta = Object.keys(herramientasControl) as TipoControlCroma[];

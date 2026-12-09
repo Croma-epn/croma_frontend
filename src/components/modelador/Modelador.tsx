@@ -6,7 +6,7 @@ import { Lienzo } from "./lienzo/Lienzo";
 import { PanelHerramientas } from "./panel-herramientas/PanelHerramientas";
 import { useRef, useState } from "react";
 import { agregarControl, type TipoControlCroma } from "@/modelador/croma/agregarControl";
-import { proyectarPantalla } from "./elementos/proyectarPantalla";
+import { proyectarPantalla } from "@/modelador/presentacion/proyectarPantalla";
 import { PantallaCroma } from "@/modelador/croma/PantallaCroma";
 import { ProyectoCroma } from "@/modelador/croma/ProyectoCroma";
 import { VisualCroma } from "@/modelador/croma/VisualCroma";
@@ -15,6 +15,8 @@ import { IFMLModel } from "@/modelador/ifml/IFMLModel";
 import { InteractionFlowModel } from "@/modelador/ifml/InteractionFlowModel";
 import { toast } from "../ui/toast";
 import { tokenNumero, tokenPx } from "@/lib/tokens";
+import { PanelPropiedades } from "./panel-propiedades/PanelPropiedades";
+import { obtenerFilasPropiedades } from "@/modelador/presentacion/obtenerFilasPropiedades";
 
 export const Modelador = () => {
 
@@ -23,6 +25,8 @@ export const Modelador = () => {
     };
 
     const [herramientasAbiertas, setHerramientasAbiertas] = useState(true);
+
+    const [propiedadesAbiertas, setPropiedadesAbiertas] = useState(true);
 
     const [pantallas, setPantallas] = useState<NodoPantalla[]>([]);
 
@@ -68,6 +72,7 @@ export const Modelador = () => {
             data: {
                 codigo: pantalla.codigo,
                 nombre: pantalla.nombreNegocio,
+                nombreTecnico: pantalla.name,
             },
             selected: true,
         };
@@ -135,6 +140,9 @@ export const Modelador = () => {
         agregarControlEnDestino(tipo, pantallaSeleccionada.id, tipo === "contenido" ? undefined : formulario?.id);
     };
 
+    const pantallaSeleccionada = pantallas.find((nodo) => nodo.selected);
+    const filasPropiedades = obtenerFilasPropiedades(pantallaSeleccionada);
+
     return (
         <main className="relative [height:calc(100vh_-_var(--croma-alto-encabezado))] min-h-alto-espacio-trabajo-min overflow-hidden [animation:fadeIn_var(--croma-duracion-normal)_var(--croma-curva)]">
             <PanelHerramientas
@@ -156,6 +164,12 @@ export const Modelador = () => {
                     onSoltarControl={agregarControlEnDestino}
                 />
             </section>
+
+            <PanelPropiedades
+                abierto={propiedadesAbiertas}
+                onAlternar={() => setPropiedadesAbiertas((actual) => !actual)}
+                filas={filasPropiedades}
+            />
         </main>
     );
 };

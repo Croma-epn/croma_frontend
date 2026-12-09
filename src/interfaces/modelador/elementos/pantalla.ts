@@ -3,12 +3,14 @@ import type { TipoControlCroma } from "@/modelador/croma/agregarControl";
 
 export interface ControlEnLienzo {
     id: string;
+    nombreTecnico: string;
     texto: string;
     tipo: TipoControlCroma | "envio";
 }
 
 export interface FormularioEnLienzo {
     id: string;
+    nombreTecnico: string;
     texto: string;
     tipo: "formulario";
     controles: ControlEnLienzo[];
@@ -22,6 +24,7 @@ export type NodoPantalla = Node<
     {
         codigo: string;
         nombre: string;
+        nombreTecnico: string;
         elementos?: ElementoEnLienzo[];
         elementoSeleccionadoId?: string;
         // Al utilizar Node de React Flow, también incorporamos su estructura: 

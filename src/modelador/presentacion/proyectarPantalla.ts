@@ -23,7 +23,7 @@ function proyectarControl(control: ControlCroma): ControlEnLienzo {
     else if (control instanceof CampoSeleccionCroma) tipo = "seleccion";
     else if (control instanceof BotonEnvioCroma) tipo = "envio";
     else if (control instanceof BotonCroma) tipo = "boton";
-    return { id: control.id, texto: control.textoVisible, tipo };
+    return { id: control.id, nombreTecnico: control.name, texto: control.textoVisible, tipo };
 }
 
 export function proyectarPantalla(pantalla: PantallaCroma, visuales: VisualCroma[]): ElementoEnLienzo[] {
@@ -41,6 +41,7 @@ export function proyectarPantalla(pantalla: PantallaCroma, visuales: VisualCroma
             if (elemento instanceof FormularioCroma) {
                 return [{
                     id: elemento.id,
+                    nombreTecnico: elemento.name,
                     texto: elemento.textoVisible,
                     tipo: "formulario",
                     controles: [...elemento.viewComponentParts, ...elemento.viewElementEvents]

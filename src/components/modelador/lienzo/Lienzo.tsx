@@ -15,7 +15,7 @@ import { Pantalla } from "@/components/modelador/elementos/Pantalla";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { CentradoLienzo } from "../centrado-lienzo/CentradoLienzo";
 import type { TipoControlCroma } from "@/modelador/croma/agregarControl";
-import { obtenerControlArrastrado } from "../arrastreControl";
+import { obtenerControlArrastrado } from "@/modelador/interaccion/arrastreControl";
 import { toast } from "@/components/ui/toast";
 
 const DestinoArrastreContexto = createContext<string | undefined>(undefined);

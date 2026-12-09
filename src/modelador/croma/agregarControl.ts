@@ -18,6 +18,7 @@ const prefijos = {
 };
 
 export type TipoControlCroma = keyof typeof prefijos;
+export const tiposControlCroma = Object.keys(prefijos) as TipoControlCroma[];
 
 function primerNumeroLibre(nombres: Set<string>, prefijo: string) {
     let numero = 1;
