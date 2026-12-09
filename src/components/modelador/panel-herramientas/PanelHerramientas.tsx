@@ -1,17 +1,24 @@
 "use client";
 
 import { ChevronLeft, Smartphone, Wrench } from "lucide-react";
+import { tiposControlCroma, type TipoControlCroma } from "@/modelador/croma/agregarControl";
+import { formatoControl } from "@/modelador/interaccion/arrastreControl";
+import { herramientasControl } from "@/modelador/presentacion/controles";
+
+const estiloHerramienta = "flex w-full cursor-pointer items-start gap-separacion-md rounded-tarjeta border border-borde-campo bg-fondo p-relleno-md text-left text-texto [transition:var(--croma-duracion-rapida)] hover:border-principal-tenue hover:bg-principal-palido hover:[transform:translateY(var(--croma-elevacion-hover-sutil))] max-celular:gap-separacion-sm max-celular:p-relleno-sm";
 
 interface PanelHerramientasProps {
     abierto: boolean;
     onAlternar: () => void;
     onAgregarPantalla: () => void;
+    onAgregarControl: (tipo: TipoControlCroma) => void;
 }
 
 export const PanelHerramientas = ({
     abierto,
     onAlternar,
     onAgregarPantalla,
+    onAgregarControl,
 }: PanelHerramientasProps) => {
 
     return (
@@ -66,7 +73,7 @@ export const PanelHerramientas = ({
                         type="button"
                         aria-label="Pantalla"
                         aria-describedby="herramienta-pantalla-descripcion"
-                        className="flex w-full cursor-pointer items-start gap-separacion-md rounded-tarjeta border border-borde-campo bg-fondo p-relleno-md text-left text-texto [transition:var(--croma-duracion-rapida)] hover:border-principal-tenue hover:bg-principal-palido hover:[transform:translateY(var(--croma-elevacion-hover-sutil))] max-celular:gap-separacion-sm max-celular:p-relleno-sm"
+                        className={estiloHerramienta}
                         onClick={onAgregarPantalla}
                         draggable
                         onDragStart={(evento) => {
@@ -85,6 +92,38 @@ export const PanelHerramientas = ({
                             <small id="herramienta-pantalla-descripcion" className="mt-margen-2xs block estilo-compacto-sm text-texto-secundario">Una vista de la aplicación</small>
                         </span>
                     </button>
+                    <p className="mx-0 mt-margen-lg mb-margen-sm estilo-etiqueta-sm tracking-mayusculas text-texto-secundario uppercase">
+                        Controles
+                    </p>
+                    <div className="flex flex-col gap-separacion-sm">
+                        {tiposControlCroma.map((tipo) => {
+                            const { icono: Icono, nombre, descripcion } = herramientasControl[tipo];
+                            const descripcionId = `herramienta-${tipo}-descripcion`;
+                            return (
+                                <button
+                                    key={tipo}
+                                    type="button"
+                                    aria-label={nombre}
+                                    aria-describedby={descripcionId}
+                                    className={estiloHerramienta}
+                                    onClick={() => onAgregarControl(tipo)}
+                                    draggable
+                                    onDragStart={({ dataTransfer }) => {
+                                        dataTransfer.setData(formatoControl(tipo), tipo);
+                                        dataTransfer.effectAllowed = "copy";
+                                    }}
+                                >
+                                    <span className="grid size-caja-md shrink-0 place-items-center rounded-control bg-principal-suave text-principal">
+                                        <Icono aria-hidden="true" className="size-icono-lg" />
+                                    </span>
+                                    <span>
+                                        <strong className="block estilo-etiqueta-sm">{nombre}</strong>
+                                        <small id={descripcionId} className="mt-margen-2xs block estilo-compacto-sm text-texto-secundario">{descripcion}</small>
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
                 </div>
             </aside>
         </>
