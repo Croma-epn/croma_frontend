@@ -9,7 +9,7 @@ export type ResultadoListarProyectos =
     | { ok: true; proyectos: Proyecto[] }
     | { ok: false; mensaje: string };
 
-function esProyectoApi(valor: unknown): valor is ProyectoApi {
+export function esProyectoApi(valor: unknown): valor is ProyectoApi {
     return typeof valor === "object" && valor !== null
         && "id" in valor && typeof valor.id === "number"
         && "nombre" in valor && typeof valor.nombre === "string"
