@@ -18,7 +18,7 @@ import { tokenNumero, tokenPx } from "@/lib/tokens";
 import { PanelPropiedades } from "./panel-propiedades/PanelPropiedades";
 import { obtenerFilasPropiedades } from "@/modelador/presentacion/obtenerFilasPropiedades";
 
-export const Modelador = () => {
+export const Modelador = ({ nombreProyecto }: { nombreProyecto: string }) => {
 
     const actualizarPantallas: OnNodesChange<NodoPantalla> = (cambios) => {
         setPantallas((actuales) => cambios.applyTo(actuales));
@@ -33,12 +33,11 @@ export const Modelador = () => {
     const proyectoActual = useRef<ProyectoCroma | null>(null);
     const agregarPantalla = (posicion?: NodoPantalla["position"]) => {
         if (!proyectoActual.current) {
-            const nombre = "Sistema de tutorías";
             proyectoActual.current = new ProyectoCroma(
                 new IFMLModel(
                     crypto.randomUUID(),
-                    nombre,
-                    new InteractionFlowModel(crypto.randomUUID(), nombre),
+                    nombreProyecto,
+                    new InteractionFlowModel(crypto.randomUUID(), nombreProyecto),
                     new DomainModel(crypto.randomUUID()),
                 ),
             );

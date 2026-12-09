@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import { obtenerProyecto } from "@/actions/proyecto/obtener-proyecto";
+import { useContext, useEffect, useState } from "react";
+import { obtenerProyecto, type ResultadoObtenerProyecto } from "@/actions/proyecto/obtener-proyecto";
 import { Modelador } from "@/components/modelador/Modelador";
+import { ProyectoAbiertoContexto } from "@/components/proyecto/proyecto-abierto/ProveedorProyectoAbierto";
 
 export default function ProyectoPagina() {
     const { id } = useParams<{ id: string }>();
@@ -13,32 +14,39 @@ export default function ProyectoPagina() {
 }
 
 function LienzoProyecto({ id }: { id: string }) {
-    const [estado, setEstado] = useState<
-        "cargando" | "encontrado" | "no-encontrado" | "error"
-    >("cargando");
+    const [resultado, setResultado] = useState<ResultadoObtenerProyecto | null>(null);
+    const setProyectoAbierto = useContext(ProyectoAbiertoContexto)?.setProyectoAbierto;
 
     useEffect(() => {
         const controlador = new AbortController();
 
-        void obtenerProyecto(id, controlador.signal).then((resultado) => {
-            if (!controlador.signal.aborted) setEstado(resultado);
+        void obtenerProyecto(id, controlador.signal).then((detalle) => {
+            if (controlador.signal.aborted) return;
+
+            setResultado(detalle);
+            if (detalle.estado === "encontrado") {
+                setProyectoAbierto?.({ id, nombre: detalle.nombre });
+            }
         });
 
-        return () => controlador.abort();
-    }, [id]);
+        return () => {
+            controlador.abort();
+            setProyectoAbierto?.((actual) => actual?.id === id ? null : actual);
+        };
+    }, [id, setProyectoAbierto]);
 
-    if (estado === "encontrado") return <Modelador />;
+    if (resultado?.estado === "encontrado") return <Modelador nombreProyecto={resultado.nombre} />;
 
     return (
         <main className="flex flex-col items-start gap-separacion-lg p-relleno-4xl">
-            {estado === "cargando" ? (
+            {!resultado ? (
                 <p role="status" className="estilo-cuerpo-sm text-texto-secundario">
                     Cargando proyecto…
                 </p>
             ) : (
                 <>
                     <p role="alert">
-                        {estado === "no-encontrado"
+                        {resultado.estado === "no-encontrado"
                             ? "No encontramos el proyecto."
                             : "No se pudo abrir el proyecto."}
                     </p>
