@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import type { ProyectoApi, RespuestaListarProyectos } from '../../src/interfaces/proyecto/proyecto';
 
 const origen = 'http://localhost:3000';
@@ -63,4 +63,12 @@ export async function abrirEditorDesdeMenu(page: Page, proyecto = proyectoDePrue
     const dialogo = page.getByRole('dialog', { name: 'Editar proyecto', exact: true });
     await expect(dialogo).toBeVisible();
     return dialogo;
+}
+
+export async function elegirPortada(page: Page, dialogo: Locator, nombreArchivo: string) {
+    const [selector] = await Promise.all([
+        page.waitForEvent('filechooser'),
+        dialogo.getByText('Subir imagen', { exact: true }).click(),
+    ]);
+    await selector.setFiles(`public/tests/${nombreArchivo}`);
 }

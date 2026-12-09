@@ -1,18 +1,10 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
-import { abrirEditorProyecto, proyectoDePrueba } from './apoyo';
+import { expect, test } from '@playwright/test';
+import { abrirEditorProyecto, elegirPortada, proyectoDePrueba } from './apoyo';
 
 const proyectoConPortada = {
     ...proyectoDePrueba,
     portada: '/tests/PortadaProyecto.png',
 };
-
-async function elegirPortada(page: Page, dialogo: Locator, nombreArchivo: string) {
-    const [selector] = await Promise.all([
-        page.waitForEvent('filechooser'),
-        dialogo.getByText('Subir imagen', { exact: true }).click(),
-    ]);
-    await selector.setFiles(`public/tests/${nombreArchivo}`);
-}
 
 test('CA06 - Muestra la vista previa de la nueva portada', async ({ page }) => {
     // Dado que el estudiante está en "Editar proyecto" con una portada guardada.
