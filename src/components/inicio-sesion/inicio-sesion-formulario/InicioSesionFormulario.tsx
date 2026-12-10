@@ -6,13 +6,11 @@ import { CampoFormulario } from "@/components/formulario/campo-formulario/CampoF
 import { toast } from "@/components/ui/toast";
 import type { CredencialesInicioSesion } from "@/interfaces/autenticacion/autenticacion";
 import { useAutenticacionStore } from "@/store/autenticacion/autenticacion.store";
-import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { LuLock, LuMail } from "react-icons/lu";
 
 export const InicioSesionFormulario = () => {
-    const router = useRouter();
     const iniciarSesion = useAutenticacionStore((estado) => estado.iniciarSesion);
     const iniciandoSesion = useAutenticacionStore((estado) => estado.iniciandoSesion);
     const correoRegistro = useAutenticacionStore((estado) => estado.correoRegistro);
@@ -44,7 +42,6 @@ export const InicioSesionFormulario = () => {
             const resultado = await iniciarSesion(datos);
 
             if (resultado.ok) {
-                router.replace('/proyectos');
                 if (resultado.mensaje) {
                     toast.add({ title: resultado.mensaje, type: 'success' });
                 }

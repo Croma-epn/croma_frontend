@@ -1,3 +1,5 @@
+import { ControlSesion } from "@/components/autenticacion/control-sesion/ControlSesion";
+
 export default function AutenticacionLayout({ children }: { children: React.ReactNode }) {
-    return <>{children}</>;
+    return <ControlSesion soloInvitados>{children}</ControlSesion>;
 }
