@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
+import { ProyectoAbiertoContexto } from "@/components/proyecto/proyecto-abierto/ProveedorProyectoAbierto";
 import { DialogoCierreSesion } from "@/components/inicio-sesion/confirmacion-cierre-sesion/DialogoCierreSesion";
 import { LuLogOut } from "react-icons/lu";
 import { useAutenticacionStore } from "@/store/autenticacion/autenticacion.store";
@@ -28,17 +29,16 @@ export const Encabezado = ({ onSolicitarCierreSesion }: EncabezadoProps) => {
     const cerrandoSesion = useAutenticacionStore((sesion) => sesion.cerrandoSesion);
     const router = useRouter();
     const ruta = usePathname();
-    // Detecta si la ruta actual corresponde a un proyecto abierto (por ejemplo, "/proyecto/123")
-    const esProyectoAbierto = /^\/proyecto\/[^/]+$/.test(ruta)
-        && ruta !== "/proyecto/crear";
+    const proyectoAbierto = useContext(ProyectoAbiertoContexto)?.proyectoAbierto;
+    const tituloProyecto = proyectoAbierto && ruta === `/proyecto/${proyectoAbierto.id}`
+        ? proyectoAbierto.nombre
+        : "";
     // Determina el título del contexto según la ruta actual
     const tituloContexto = ruta === "/proyectos"
         ? "Mis proyectos"
         : ruta === "/proyecto/crear"
             ? "Crear proyecto"
-            : esProyectoAbierto
-                ? "Nombre del proyecto"
-                : "";
+            : tituloProyecto;
     const [confirmacionAbierta, setConfirmacionAbierta] = useState(false);
     const [procesandoCierre, setProcesandoCierre] = useState(false);
     const cierreSolicitado = useRef(false);

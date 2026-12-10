@@ -1,10 +1,14 @@
 import { api } from "@/lib/api";
 
+export type ResultadoObtenerProyecto =
+    | { estado: "encontrado"; nombre: string }
+    | { estado: "no-encontrado" | "error" };
+
 export async function obtenerProyecto(
     id: string,
     signal: AbortSignal,
-): Promise<"encontrado" | "no-encontrado" | "error"> {
-    if (!/^[1-9]\d*$/.test(id)) return "no-encontrado";
+): Promise<ResultadoObtenerProyecto> {
+    if (!/^[1-9]\d*$/.test(id)) return { estado: "no-encontrado" };
 
     try {
         const respuesta = await api(`/proyectos/${id}/`, {
@@ -12,9 +16,20 @@ export async function obtenerProyecto(
             signal,
         });
 
-        if (respuesta.status === 404) return "no-encontrado";
-        return respuesta.ok ? "encontrado" : "error";
+        if (respuesta.status === 404) return { estado: "no-encontrado" };
+        if (!respuesta.ok) return { estado: "error" };
+
+        const datos: unknown = await respuesta.json();
+        if (
+            typeof datos !== "object" || datos === null ||
+            !("nombre" in datos) || typeof datos.nombre !== "string" ||
+            !datos.nombre.trim()
+        ) {
+            return { estado: "error" };
+        }
+
+        return { estado: "encontrado", nombre: datos.nombre };
     } catch {
-        return "error";
+        return { estado: "error" };
     }
 }

@@ -40,7 +40,7 @@ function DropdownMenuContent({
       >
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
-          className={cn("max-h-(--available-height) min-w-ancho-menu origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-tarjeta border border-borde bg-superficie p-relleno-sm text-texto shadow-elevada outline-none data-open:[animation:pop_var(--croma-duracion-rapida)_var(--croma-curva)]", className )}
+          className={cn("max-h-(--available-height) min-w-ancho-menu origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-tarjeta border border-borde bg-superficie p-relleno-sm text-texto shadow-elevada outline-none data-open:[animation:pop_var(--croma-duracion-rapida)_var(--croma-curva)]", className)}
           {...props}
         />
       </MenuPrimitive.Positioner>
@@ -87,7 +87,7 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "group/dropdown-menu-item relative flex w-full cursor-default items-center gap-separacion-sm rounded-sm p-relleno-sm text-left estilo-etiqueta-sm whitespace-nowrap text-texto outline-hidden select-none focus:bg-principal-palido data-inset:pl-7 data-[variant=destructive]:text-error data-[variant=destructive]:focus:bg-error-suave data-disabled:pointer-events-none data-disabled:opacity-(--croma-opacidad-deshabilitado) [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icono-sm [&_svg]:text-texto-tenue data-[variant=destructive]:[&_svg]:text-error",
+        "group/dropdown-menu-item relative flex w-full cursor-pointer items-center gap-separacion-sm rounded-sm p-relleno-sm text-left estilo-etiqueta-sm whitespace-nowrap text-texto outline-hidden select-none focus:bg-principal-palido data-inset:pl-7 data-[variant=destructive]:text-error data-[variant=destructive]:focus:bg-error-suave data-disabled:pointer-events-none data-disabled:opacity-(--croma-opacidad-deshabilitado) [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icono-sm [&_svg]:text-texto-tenue data-[variant=destructive]:[&_svg]:text-error",
         className
       )}
       {...props}
@@ -134,7 +134,7 @@ function DropdownMenuSubContent({
   return (
     <DropdownMenuContent
       data-slot="dropdown-menu-sub-content"
-      className={cn("w-auto min-w-[96px] rounded-lg bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10 duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+      className={cn("w-auto min-w-[96px] rounded-lg bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10 duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className)}
       align={align}
       alignOffset={alignOffset}
       side={side}

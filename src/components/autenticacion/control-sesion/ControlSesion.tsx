@@ -5,23 +5,32 @@ import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
 import { useAutenticacionStore } from "@/store/autenticacion/autenticacion.store";
 
-export const ControlSesion = ({ children }: { children: ReactNode }) => {
+export const ControlSesion = ({
+    children,
+    soloInvitados = false,
+}: {
+    children: ReactNode;
+    soloInvitados?: boolean;
+}) => {
     const router = useRouter();
     const estado = useAutenticacionStore((sesion) => sesion.estado);
     const usuario = useAutenticacionStore((sesion) => sesion.usuario);
     const mensajeError = useAutenticacionStore((sesion) => sesion.mensajeError);
     const restaurarSesion = useAutenticacionStore((sesion) => sesion.restaurarSesion);
     const errorNotificado = useRef<string | null>(null);
+    const rutaDestino = soloInvitados
+        ? estado === "autenticado" && usuario ? "/proyectos" : null
+        : estado === "no-autenticado" ? "/autenticacion/inicio-sesion" : null;
 
     useEffect(() => {
         if (estado === "sin-comprobar") {
             void restaurarSesion();
         }
 
-        if (estado === "no-autenticado") {
-            router.replace("/autenticacion/inicio-sesion");
+        if (rutaDestino) {
+            router.replace(rutaDestino);
         }
-    }, [estado, restaurarSesion, router]);
+    }, [estado, restaurarSesion, router, rutaDestino]);
 
     useEffect(() => {
         if (estado !== "error") {
@@ -35,7 +44,7 @@ export const ControlSesion = ({ children }: { children: ReactNode }) => {
         }
     }, [estado, mensajeError]);
 
-    if (estado === "autenticado" && usuario) {
+    if (soloInvitados ? estado === "no-autenticado" : estado === "autenticado" && usuario) {
         return <>{children}</>;
     }
 
@@ -61,7 +70,7 @@ export const ControlSesion = ({ children }: { children: ReactNode }) => {
             className="min-h-dvh bg-fondo"
         >
             <span className="sr-only">
-                {estado === "no-autenticado" ? "Redirigiendo al inicio de sesión…" : "Cargando…"}
+                {rutaDestino ? "Redirigiendo…" : "Cargando…"}
             </span>
         </div>
     );

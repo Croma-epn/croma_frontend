@@ -63,7 +63,7 @@ test('CA01 - Muestra los proyectos con su portada o iniciales en el tablero por 
         page.getByText(`${listado.total} ${unidad}`, { exact: true }),
     ).toBeVisible();
 
-    const tarjetas = page.locator('a[href^="/proyecto/"]:not([href="/proyecto/crear"])');
+    const tarjetas = page.getByRole('article');
     await expect(tarjetas).toHaveCount(listado.total);
 
     const formatoFecha = new Intl.DateTimeFormat('es-EC', {
@@ -75,7 +75,7 @@ test('CA01 - Muestra los proyectos con su portada o iniciales en el tablero por 
 
     // Y cada proyecto muestra su portada o sus iniciales, junto con sus datos.
     for (const proyecto of listado.proyectos) {
-        const tarjeta = page.locator(`a[href="/proyecto/${proyecto.id}"]`);
+        const tarjeta = tarjetas.filter({ has: page.locator(`a[href="/proyecto/${proyecto.id}"]`) });
 
         await expect(
             tarjeta.getByRole('heading', { name: proyecto.nombre, exact: true }),
@@ -270,7 +270,7 @@ test('CA07 - Muestra el estado de búsqueda sin resultados', async ({ page }) =>
 
 test('CA08 - Ordena los proyectos por fecha y conserva el orden al recargar', async ({ page }) => {
     // Dado que el estudiante está en "Mis proyectos" y ve sus tarjetas.
-    const tarjetas = page.locator('a[href^="/proyecto/"]:not([href="/proyecto/crear"])');
+    const tarjetas = page.getByRole('article');
     const fechas = tarjetas.locator('time');
     const botonOrden = page.getByRole('button', { name: /^Ordenar por:/ });
 
@@ -288,7 +288,6 @@ test('CA08 - Ordena los proyectos por fecha y conserva el orden al recargar', as
     ).toBeGreaterThan(1);
 
     const deMasAntiguoAMasReciente = [...fechasIniciales].sort((a, b) => a - b);
-    const deMasRecienteAMasAntiguo = [...deMasAntiguoAMasReciente].reverse();
 
     // Cuando pulsa "Ordenar por" y elige "Más antiguos" bajo "Fecha de modificación".
     await botonOrden.click();
@@ -300,16 +299,31 @@ test('CA08 - Ordena los proyectos por fecha y conserva el orden al recargar', as
     await expect.poll(leerFechas).toEqual(deMasAntiguoAMasReciente);
 
     // Y al volver a cargar "Mis proyectos", se conserva el mismo orden.
-    await page.reload();
+    const [respuesta] = await Promise.all([
+        page.waitForResponse((respuesta) =>
+            new URL(respuesta.url()).pathname === '/proyectos/' &&
+            respuesta.request().method() === 'GET' &&
+            respuesta.request().resourceType() === 'fetch'
+        ),
+        page.reload(),
+    ]);
+    expect(respuesta.status()).toBe(200);
+
+    // Otras pruebas pueden crear proyectos en la misma cuenta mientras se ejecuta este caso.
+    const listado: RespuestaListarProyectos = await respuesta.json();
+    const fechasRecargadas = listado.proyectos.map(({ actualizado_en }) => Date.parse(actualizado_en));
+    const antiguasPrimero = [...fechasRecargadas].sort((a, b) => a - b);
+    const recientesPrimero = [...antiguasPrimero].reverse();
+
     await expect(botonOrden).toHaveAccessibleName('Ordenar por: Más antiguos');
-    await expect.poll(leerFechas).toEqual(deMasAntiguoAMasReciente);
+    await expect.poll(leerFechas).toEqual(antiguasPrimero);
 
     // Cuando elige "Más recientes", el botón se actualiza y el orden se invierte.
     await botonOrden.click();
     await page.getByRole('menuitemradio', { name: 'Más recientes', exact: true }).click();
 
     await expect(botonOrden).toHaveAccessibleName('Ordenar por: Más recientes');
-    await expect.poll(leerFechas).toEqual(deMasRecienteAMasAntiguo);
+    await expect.poll(leerFechas).toEqual(recientesPrimero);
 });
 
 test('CA09 - Vuelve a Mis proyectos desde Crear proyecto al pulsar el logo Croma', async ({ page }) => {

@@ -1,9 +1,12 @@
 "use client";
 
 import { listarProyectos, type ResultadoListarProyectos } from '@/actions/proyecto/listar-proyectos';
+import { DialogoEditarProyecto } from '@/components/proyecto/dialogo-editar-proyecto/DialogoEditarProyecto';
 import { GridProyecto } from '@/components/proyectos/grid-proyecto/GridProyecto';
 import { ListaProyectos } from '@/components/proyectos/lista-proyectos/ListaProyectos';
 import { SelectorOrdenProyectos } from '@/components/proyectos/orden-proyectos/SelectorOrdenProyectos';
+import { toast } from '@/components/ui/toast';
+import { Proyecto } from '@/interfaces/proyecto/proyecto';
 import { guardarOrdenProyectos, leerOrdenProyectos, type OrdenProyectos } from '@/lib/orden-proyectos';
 import { guardarVistaProyectos, leerVistaProyectos, VistaProyectos } from '@/lib/vista-proyectos';
 import { useEffect, useState } from 'react';
@@ -27,6 +30,7 @@ export default function ProyectosPagina() {
     const consulta = busqueda.trim();
     const [intento, setIntento] = useState(0);
     const [resultado, setResultado] = useState<ResultadoListarProyectos | null>(null);
+    const [proyectoEnEdicion, setProyectoEnEdicion] = useState<Proyecto | null>(null);
 
     useEffect(() => {
         const controlador = new AbortController();
@@ -64,6 +68,22 @@ export default function ProyectosPagina() {
             ? `${proyectosVisibles.length} de ${total}`
             : `${total} ${total === 1 ? "proyecto" : "proyectos"}`
         : null;
+
+    function aplicarProyectoActualizado(proyecto: Proyecto) {
+        setResultado((actual) => {
+            if (!actual?.ok) return actual;
+
+            return {
+                ...actual,
+                proyectos: actual.proyectos.map((item) =>
+                    item.id === proyecto.id ? proyecto : item
+                ),
+            };
+        });
+
+        setProyectoEnEdicion(null);
+        toast.add({ title: "Proyecto actualizado.", type: "success" });
+    }
 
     return (
         <main className="mx-auto max-w-ancho-pagina [padding:var(--croma-relleno-4xl)_clamp(var(--croma-relleno-xl),var(--croma-relleno-pagina-fluido),var(--croma-relleno-4xl))_var(--croma-relleno-6xl)] [animation:fadeIn_var(--croma-duracion-normal)_var(--croma-curva)] max-celular:px-relleno-lg max-celular:pt-relleno-2xl max-celular:pb-relleno-4xl">
@@ -148,9 +168,20 @@ export default function ProyectosPagina() {
                     </button>
                 </div>
             ) : vista === "tablero" ? (
-                <GridProyecto proyectos={proyectosOrdenados} busqueda={consulta} />
+                <GridProyecto proyectos={proyectosOrdenados} busqueda={consulta} onEditar={setProyectoEnEdicion} />
             ) : (
-                <ListaProyectos proyectos={proyectosOrdenados} busqueda={consulta} />
+                <ListaProyectos proyectos={proyectosOrdenados} busqueda={consulta} onEditar={setProyectoEnEdicion} />
+            )}
+
+            {proyectoEnEdicion && (
+                <DialogoEditarProyecto
+                    proyecto={proyectoEnEdicion}
+                    abierto
+                    onAbiertoChange={(abierto) => {
+                        if (!abierto) setProyectoEnEdicion(null);
+                    }}
+                    onActualizado={aplicarProyectoActualizado}
+                />
             )}
         </main>
     );

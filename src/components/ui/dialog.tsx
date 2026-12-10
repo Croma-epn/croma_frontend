@@ -132,13 +132,19 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
 
 function DialogDescription({
   className,
+  variant = "default",
   ...props
-}: DialogPrimitive.Description.Props) {
+}: DialogPrimitive.Description.Props & {
+  variant?: "default" | "compact"
+}) {
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
       className={cn(
-        "estilo-parrafo-md text-texto-fuerte *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        variant === "compact"
+          ? "m-0 estilo-cuerpo-sm text-texto-secundario"
+          : "estilo-parrafo-md text-texto-fuerte",
+        "*:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
         className
       )}
       {...props}

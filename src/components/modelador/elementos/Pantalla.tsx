@@ -1,17 +1,35 @@
 import { Smartphone } from "lucide-react";
+import type { ElementoEnLienzo } from "@/interfaces/modelador/elementos/pantalla";
+import { Formulario } from "./Formulario";
+import { FilaControl } from "./FilaControl";
 
 interface PantallaProps {
+    id: string;
     codigo: string;
     nombre: string;
     seleccionada?: boolean;
+    elementos?: ElementoEnLienzo[];
+    elementoSeleccionadoId?: string;
+    destinoArrastreId?: string;
 }
 
 // .screen-node y .node-head del prototipo (croma-tokens/design-system/RECETAS.md, «Pantalla en el lienzo»).
-export const Pantalla = ({ codigo, nombre, seleccionada = false }: PantallaProps) => {
+export const Pantalla = ({
+    id,
+    codigo,
+    nombre,
+    seleccionada = false,
+    elementos = [],
+    elementoSeleccionadoId,
+    destinoArrastreId,
+}: PantallaProps) => {
     return (
         <div
+            data-pantalla-id={id}
             className={`min-h-(--croma-nodo-alto-min) w-(--croma-nodo-ancho) rounded-tarjeta bg-superficie px-relleno-md py-relleno-sm [transition:border-color_var(--croma-duracion-rapida),box-shadow_var(--croma-duracion-rapida)]
-                ${seleccionada
+                ${destinoArrastreId === id
+                    ? "[border:var(--croma-borde-seleccion)_dashed_var(--croma-color-principal)]"
+                    : seleccionada
                     ? "[border:var(--croma-borde-seleccion)_solid_var(--croma-color-principal)] [box-shadow:var(--croma-anillo-seleccion),var(--croma-sombra-elevada)]"
                     : "border border-lienzo-borde shadow-reposo hover:border-principal hover:shadow-elevada"
                 }`}
@@ -25,6 +43,28 @@ export const Pantalla = ({ codigo, nombre, seleccionada = false }: PantallaProps
                     {codigo}
                 </p>
             </div>
+            {elementos.length === 0 ? (
+                <p className="m-0 estilo-nota-sm text-texto-secundario">
+                    Arrastra componentes aquí
+                </p>
+            ) : (
+                <ul className="m-0 flex list-none flex-col gap-separacion-md p-0">
+                    {elementos.map((elemento) => elemento.tipo === "formulario" ? (
+                        <Formulario
+                            key={elemento.id}
+                            formulario={elemento}
+                            elementoSeleccionadoId={elementoSeleccionadoId}
+                            destinoArrastre={destinoArrastreId === elemento.id}
+                        />
+                    ) : (
+                        <FilaControl
+                            key={elemento.id}
+                            control={elemento}
+                            seleccionada={elemento.id === elementoSeleccionadoId}
+                        />
+                    ))}
+                </ul>
+            )}
         </div>
     );
 };
