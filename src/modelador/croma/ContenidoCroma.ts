@@ -1,4 +1,4 @@
-import { ViewComponent } from "../ifml/ViewComponent";
+import { ViewComponent } from "../metamodelo/core/ViewComponent";
 import type { PantallaCroma } from "./PantallaCroma";
 
 export class ContenidoCroma extends ViewComponent {

@@ -1,4 +1,4 @@
-import type { IFMLModel } from "../ifml/IFMLModel";
+import type { IFMLModel } from "../metamodelo/core/IFMLModel";
 import type { VisualCroma } from "./VisualCroma";
 
 export class ProyectoCroma {

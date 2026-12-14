@@ -1,4 +1,4 @@
-import { OnSubmitEvent } from "../ifml/OnSubmitEvent";
+import { OnSubmitEvent } from "../metamodelo/extensions/OnSubmitEvent";
 import type { FormularioCroma } from "./FormularioCroma";
 
 export class BotonEnvioCroma extends OnSubmitEvent {

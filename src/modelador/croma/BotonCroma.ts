@@ -1,4 +1,4 @@
-import { ViewElementEvent } from "../ifml/ViewElementEvent";
+import { ViewElementEvent } from "../metamodelo/core/ViewElementEvent";
 import type { PantallaCroma } from "./PantallaCroma";
 
 export class BotonCroma extends ViewElementEvent {

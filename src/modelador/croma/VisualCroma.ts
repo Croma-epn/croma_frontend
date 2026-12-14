@@ -1,4 +1,4 @@
-import type { InteractionFlowElement } from "../ifml/InteractionFlowElement";
+import type { InteractionFlowElement } from "../metamodelo/core/InteractionFlowElement";
 
 type DatosVisuales =
     | { x: number; y: number }

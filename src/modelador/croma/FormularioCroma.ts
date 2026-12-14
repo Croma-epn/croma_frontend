@@ -1,4 +1,4 @@
-import { Form } from "../ifml/Form";
+import { Form } from "../metamodelo/extensions/Form";
 import type { PantallaCroma } from "./PantallaCroma";
 
 export class FormularioCroma extends Form {

@@ -1,4 +1,4 @@
-import { SimpleField } from "../ifml/SimpleField";
+import { SimpleField } from "../metamodelo/extensions/SimpleField";
 import type { FormularioCroma } from "./FormularioCroma";
 
 export class CampoTextoCroma extends SimpleField {

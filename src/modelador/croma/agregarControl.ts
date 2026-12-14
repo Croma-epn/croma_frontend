@@ -1,5 +1,5 @@
-import type { InteractionFlowElement } from "../ifml/InteractionFlowElement";
-import { ViewComponent } from "../ifml/ViewComponent";
+import type { InteractionFlowElement } from "../metamodelo/core/InteractionFlowElement";
+import { ViewComponent } from "../metamodelo/core/ViewComponent";
 import { BotonCroma } from "./BotonCroma";
 import { BotonEnvioCroma } from "./BotonEnvioCroma";
 import { CampoSeleccionCroma } from "./CampoSeleccionCroma";

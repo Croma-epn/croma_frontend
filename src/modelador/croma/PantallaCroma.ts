@@ -1,4 +1,4 @@
-import { Window } from "../ifml/Window";
+import { Window } from "../metamodelo/extensions/Window";
 
 export class PantallaCroma extends Window {
     constructor(

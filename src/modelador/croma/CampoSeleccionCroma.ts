@@ -1,4 +1,4 @@
-import { SelectionField } from "../ifml/SelectionField";
+import { SelectionField } from "../metamodelo/extensions/SelectionField";
 import type { FormularioCroma } from "./FormularioCroma";
 
 export class CampoSeleccionCroma extends SelectionField {

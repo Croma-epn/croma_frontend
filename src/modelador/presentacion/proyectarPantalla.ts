@@ -7,7 +7,7 @@ import { ContenidoCroma } from "@/modelador/croma/ContenidoCroma";
 import { FormularioCroma } from "@/modelador/croma/FormularioCroma";
 import type { PantallaCroma } from "@/modelador/croma/PantallaCroma";
 import type { VisualCroma } from "@/modelador/croma/VisualCroma";
-import type { InteractionFlowElement } from "@/modelador/ifml/InteractionFlowElement";
+import type { InteractionFlowElement } from "@/modelador/metamodelo/core/InteractionFlowElement";
 
 type ControlCroma = BotonCroma | BotonEnvioCroma | CampoSeleccionCroma | CampoTextoCroma | ContenidoCroma;
 
