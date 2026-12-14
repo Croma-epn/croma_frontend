@@ -60,7 +60,6 @@ export const Modelador = ({ nombreProyecto }: { nombreProyecto: string }) => {
             `VC-${String(numero).padStart(2, "0")}`,
             `Nueva pantalla ${numero}`,
         );
-        pantalla.interactionFlowModel = modeloInterfaz;
         modeloInterfaz.interactionFlowModelElements.push(pantalla);
         proyecto.visuales.push(new VisualCroma(pantalla, posicionFinal));
 
