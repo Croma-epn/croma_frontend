@@ -5,9 +5,8 @@ import { CampoSeleccionCroma } from "@/modelador/croma/CampoSeleccionCroma";
 import { CampoTextoCroma } from "@/modelador/croma/CampoTextoCroma";
 import { ContenidoCroma } from "@/modelador/croma/ContenidoCroma";
 import { FormularioCroma } from "@/modelador/croma/FormularioCroma";
-import type { PantallaCroma } from "@/modelador/croma/PantallaCroma";
-import type { VisualCroma } from "@/modelador/croma/VisualCroma";
 import type { InteractionFlowElement } from "@/modelador/metamodelo/core/InteractionFlowElement";
+import type { Pantalla } from "../metamodelo/croma/Pantalla";
 
 type ControlCroma = BotonCroma | BotonEnvioCroma | CampoSeleccionCroma | CampoTextoCroma | ContenidoCroma;
 
@@ -26,29 +25,33 @@ function proyectarControl(control: ControlCroma): ControlEnLienzo {
     return { id: control.id, nombreTecnico: control.name, texto: control.textoVisible, tipo };
 }
 
-export function proyectarPantalla(pantalla: PantallaCroma, visuales: VisualCroma[]): ElementoEnLienzo[] {
-    const ordenes = new Map<InteractionFlowElement, number>();
-    for (const { elemento, datos } of visuales) {
-        if ("orden" in datos) ordenes.set(elemento, datos.orden);
-    }
+function compararOrden(a: ControlCroma | FormularioCroma, b: ControlCroma | FormularioCroma) {
+    return a.orden - b.orden;
+}
 
-    const compararOrden = (a: InteractionFlowElement, b: InteractionFlowElement) =>
-        (ordenes.get(a) ?? 0) - (ordenes.get(b) ?? 0);
-
-    return [...pantalla.viewElements, ...pantalla.viewElementEvents]
+export function proyectarPantalla(pantalla: Pantalla): ElementoEnLienzo[] {
+    const elementos: InteractionFlowElement[] = [...pantalla.viewElements, ...pantalla.viewElementEvents];
+    return elementos
+        .filter((elemento): elemento is ControlCroma | FormularioCroma =>
+            elemento instanceof FormularioCroma || esControl(elemento))
         .sort(compararOrden)
-        .flatMap<ElementoEnLienzo>((elemento) => {
+        .map<ElementoEnLienzo>((elemento) => {
             if (elemento instanceof FormularioCroma) {
-                return [{
+                const partes: InteractionFlowElement[] = [
+                    ...elemento.viewComponentParts,
+                    ...elemento.viewElementEvents,
+                ];
+                return {
                     id: elemento.id,
                     nombreTecnico: elemento.name,
                     texto: elemento.textoVisible,
                     tipo: "formulario",
-                    controles: [...elemento.viewComponentParts, ...elemento.viewElementEvents]
+                    controles: partes
+                        .filter(esControl)
                         .sort(compararOrden)
-                        .flatMap((parte) => esControl(parte) ? [proyectarControl(parte)] : []),
-                }];
+                        .map(proyectarControl),
+                };
             }
-            return esControl(elemento) ? [proyectarControl(elemento)] : [];
+            return proyectarControl(elemento);
         });
 }

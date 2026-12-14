@@ -1,11 +1,12 @@
+import { Pantalla } from "../metamodelo/croma/Pantalla";
 import { Form } from "../metamodelo/extensions/Form";
-import type { PantallaCroma } from "./PantallaCroma";
 
 export class FormularioCroma extends Form {
     constructor(
         id: string,
         name: string,
-        pantalla: PantallaCroma,
+        pantalla: Pantalla,
+        public readonly orden: number,
         public readonly textoVisible: string,
     ) {
         super(id, name);

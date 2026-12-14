@@ -6,6 +6,7 @@ export class CampoSeleccionCroma extends SelectionField {
         id: string,
         name: string,
         formulario: FormularioCroma,
+        public readonly orden: number,
         public readonly textoVisible = "Campo de selección",
     ) {
         super(id, name, formulario);

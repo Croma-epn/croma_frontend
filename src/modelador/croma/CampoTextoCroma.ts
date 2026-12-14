@@ -6,6 +6,7 @@ export class CampoTextoCroma extends SimpleField {
         id: string,
         name: string,
         formulario: FormularioCroma,
+        public readonly orden: number,
         public readonly textoVisible: string = "Campo de texto",
     ) {
         super(id, name, formulario);

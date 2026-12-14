@@ -7,9 +7,6 @@ import { PanelHerramientas } from "./panel-herramientas/PanelHerramientas";
 import { useRef, useState } from "react";
 import { agregarControl, type TipoControlCroma } from "@/modelador/croma/agregarControl";
 import { proyectarPantalla } from "@/modelador/presentacion/proyectarPantalla";
-import { PantallaCroma } from "@/modelador/croma/PantallaCroma";
-import { ProyectoCroma } from "@/modelador/croma/ProyectoCroma";
-import { VisualCroma } from "@/modelador/croma/VisualCroma";
 import { DomainModel } from "@/modelador/metamodelo/core/DomainModel";
 import { IFMLModel } from "@/modelador/metamodelo/core/IFMLModel";
 import { InteractionFlowModel } from "@/modelador/metamodelo/core/InteractionFlowModel";
@@ -17,6 +14,9 @@ import { toast } from "../ui/toast";
 import { tokenNumero, tokenPx } from "@/lib/tokens";
 import { PanelPropiedades } from "./panel-propiedades/PanelPropiedades";
 import { obtenerFilasPropiedades } from "@/modelador/presentacion/obtenerFilasPropiedades";
+import { Pantalla } from "@/modelador/metamodelo/croma/Pantalla";
+import { Visual } from "@/modelador/metamodelo/croma/Visual";
+import { pantallaANodo } from "@/modelador/adaptadores/reactflow/pantallaANodo";
 
 export const Modelador = ({ nombreProyecto }: { nombreProyecto: string }) => {
 
@@ -30,21 +30,18 @@ export const Modelador = ({ nombreProyecto }: { nombreProyecto: string }) => {
 
     const [pantallas, setPantallas] = useState<NodoPantalla[]>([]);
 
-    const proyectoActual = useRef<ProyectoCroma | null>(null);
+    const modeloActual = useRef<IFMLModel | null>(null);
     const agregarPantalla = (posicion?: NodoPantalla["position"]) => {
-        if (!proyectoActual.current) {
-            proyectoActual.current = new ProyectoCroma(
-                new IFMLModel(
-                    crypto.randomUUID(),
-                    nombreProyecto,
-                    new InteractionFlowModel(crypto.randomUUID(), nombreProyecto),
-                    new DomainModel(crypto.randomUUID()),
-                ),
+        if (!modeloActual.current) {
+            modeloActual.current = new IFMLModel(
+                crypto.randomUUID(),
+                nombreProyecto,
+                new InteractionFlowModel(crypto.randomUUID(), nombreProyecto),
+                new DomainModel(crypto.randomUUID()),
             );
         }
 
-        const proyecto = proyectoActual.current;
-        const modeloInterfaz = proyecto.modelo.interactionFlowModel;
+        const modeloInterfaz = modeloActual.current.interactionFlowModel;
         const indice = modeloInterfaz.interactionFlowModelElements.length;
         const numero = indice + 1;
         const columnas = tokenNumero("lienzo-columnas");
@@ -54,24 +51,17 @@ export const Modelador = ({ nombreProyecto }: { nombreProyecto: string }) => {
             y: tokenPx("lienzo-origen-y") + Math.floor(indice / columnas) * tokenPx("lienzo-paso-vertical") + tokenPx("nodo-alto-min") / 2,
         };
 
-        const pantalla = new PantallaCroma(
-            crypto.randomUUID(),
-            `Pantalla${numero}`,
+        const pantalla = new Pantalla(
             `VC-${String(numero).padStart(2, "0")}`,
             `Nueva pantalla ${numero}`,
+            `Pantalla${numero}`,
+            new Visual(posicionFinal.x, posicionFinal.y),
         );
+
         modeloInterfaz.interactionFlowModelElements.push(pantalla);
-        proyecto.visuales.push(new VisualCroma(pantalla, posicionFinal));
 
         const nuevaPantalla: NodoPantalla = {
-            id: pantalla.id,
-            type: "pantalla",
-            position: posicionFinal,
-            data: {
-                codigo: pantalla.codigo,
-                nombre: pantalla.nombreNegocio,
-                nombreTecnico: pantalla.name,
-            },
+            ...pantallaANodo(pantalla),
             selected: true,
         };
 
@@ -99,12 +89,12 @@ export const Modelador = ({ nombreProyecto }: { nombreProyecto: string }) => {
     };
 
     const agregarControlEnDestino = (tipo: TipoControlCroma, pantallaId: string, formularioId?: string) => {
-        const proyecto = proyectoActual.current;
-        if (!proyecto) return;
+        const modelo = modeloActual.current;
+        if (!modelo) return;
 
-        const resultado = agregarControl(proyecto, tipo, pantallaId, formularioId);
+        const resultado = agregarControl(modelo, tipo, pantallaId, formularioId);
         if (!resultado.ok) return;
-        const elementos = proyectarPantalla(resultado.pantalla, proyecto.visuales);
+        const elementos = proyectarPantalla(resultado.pantalla);
 
         setPantallas((actuales) => actuales.map((nodo) => nodo.id === pantallaId
             ? {

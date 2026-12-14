@@ -6,7 +6,13 @@ export function serializarWindow(
     padre: XMLBuilder,
     ventana: Window,
 ): void {
-    const elemento = padre.ele("Window");
+    serializarAtributosWindow(padre.ele("Window"), ventana);
+}
+
+export function serializarAtributosWindow(elemento: XMLBuilder, ventana: Window): void {
+    if (ventana.viewElements.length || ventana.viewElementEvents.length) {
+        throw new Error(`Todavía no se puede serializar el contenido de ${ventana.id}.`);
+    }
 
     serializarNamedElement(elemento, ventana);
 

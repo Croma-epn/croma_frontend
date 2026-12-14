@@ -9,16 +9,19 @@ export function deserializarWindow(elemento: ElementoXML): Window {
         );
     }
 
+    const id = leerAtributoObligatorio(elemento, "id");
+    const nombre = leerAtributoObligatorio(elemento, "name");
+    const ventana = new Window(id, nombre);
+    leerAtributosWindow(elemento, ventana);
+    return ventana;
+}
+
+export function leerAtributosWindow(elemento: ElementoXML, ventana: Window): void {
     if (elemento.childElementCount > 0) {
         throw new Error(
             "La deserialización de ventanas con elementos internos todavía no está implementada.",
         );
     }
-
-    const id = leerAtributoObligatorio(elemento, "id");
-    const nombre = leerAtributoObligatorio(elemento, "name");
-
-    const ventana = new Window(id, nombre);
 
     ventana.isDefault = leerBooleano(elemento, "isDefault");
     ventana.isLandmark = leerBooleano(elemento, "isLandmark");
@@ -26,6 +29,4 @@ export function deserializarWindow(elemento: ElementoXML): Window {
 
     ventana.isModal = leerBooleano(elemento, "isModal");
     ventana.isNewWindow = leerBooleano(elemento, "isNewWindow");
-
-    return ventana;
 }

@@ -1,14 +1,13 @@
 import type { InteractionFlowElement } from "../metamodelo/core/InteractionFlowElement";
 import { ViewComponent } from "../metamodelo/core/ViewComponent";
+import { Pantalla } from "../metamodelo/croma/Pantalla";
 import { BotonCroma } from "./BotonCroma";
 import { BotonEnvioCroma } from "./BotonEnvioCroma";
 import { CampoSeleccionCroma } from "./CampoSeleccionCroma";
 import { CampoTextoCroma } from "./CampoTextoCroma";
 import { ContenidoCroma } from "./ContenidoCroma";
 import { FormularioCroma } from "./FormularioCroma";
-import { PantallaCroma } from "./PantallaCroma";
-import type { ProyectoCroma } from "./ProyectoCroma";
-import { VisualCroma } from "./VisualCroma";
+import type { IFMLModel } from "../metamodelo/core/IFMLModel";
 
 const prefijos = {
     texto: "txt",
@@ -26,26 +25,25 @@ function primerNumeroLibre(nombres: Set<string>, prefijo: string) {
     return numero;
 }
 
-function siguienteOrden(proyecto: ProyectoCroma, elementos: InteractionFlowElement[]) {
-    const hermanos = new Set(elementos);
-    let ultimoOrden = 0;
-    for (const { elemento, datos } of proyecto.visuales) {
-        if (hermanos.has(elemento) && "orden" in datos) {
-            ultimoOrden = Math.max(ultimoOrden, datos.orden);
+function siguienteOrden(elementos: InteractionFlowElement[]) {
+    let ultimo = 0;
+    for (const elemento of elementos) {
+        if ("orden" in elemento && typeof elemento.orden === "number") {
+            ultimo = Math.max(ultimo, elemento.orden);
         }
     }
-    return ultimoOrden + 1;
+    return ultimo + 1;
 }
 
 export function agregarControl(
-    proyecto: ProyectoCroma,
+    modelo: IFMLModel,
     tipo: TipoControlCroma,
     pantallaId: string,
     formularioId?: string,
 ) {
-    const pantalla = proyecto.modelo.interactionFlowModel.interactionFlowModelElements.find(
-        (elemento): elemento is PantallaCroma =>
-            elemento instanceof PantallaCroma && elemento.id === pantallaId,
+    const pantalla = modelo.interactionFlowModel.interactionFlowModelElements.find(
+        (elemento): elemento is Pantalla =>
+            elemento instanceof Pantalla && elemento.id === pantallaId,
     );
     if (!pantalla) return { ok: false, motivo: "pantalla-inexistente" } as const;
 
@@ -71,22 +69,19 @@ export function agregarControl(
     const id = crypto.randomUUID();
 
     if (tipo === "contenido") {
-        const control = new ContenidoCroma(id, nombre, pantalla);
-        const orden = siguienteOrden(proyecto, elementosPantalla);
+        const control = new ContenidoCroma(id, nombre, pantalla, siguienteOrden(elementosPantalla));
         pantalla.viewElements.push(control);
-        proyecto.visuales.push(new VisualCroma(control, { orden }));
         return { ok: true, pantalla, control, formulario, formularioNuevo: false } as const;
     }
 
     if (tipo === "boton") {
-        const control = formulario
-            ? new BotonEnvioCroma(id, nombre, formulario)
-            : new BotonCroma(id, nombre, pantalla);
-        const orden = siguienteOrden(proyecto, formulario
+        const orden = siguienteOrden(formulario
             ? [...formulario.viewComponentParts, ...formulario.viewElementEvents]
             : elementosPantalla);
+        const control = formulario
+            ? new BotonEnvioCroma(id, nombre, formulario, orden)
+            : new BotonCroma(id, nombre, pantalla, orden);
         control.viewElement.viewElementEvents.push(control);
-        proyecto.visuales.push(new VisualCroma(control, { orden }));
         return { ok: true, pantalla, control, formulario, formularioNuevo: false } as const;
     }
 
@@ -95,18 +90,16 @@ export function agregarControl(
         crypto.randomUUID(),
         `frm${numeroFormulario}`,
         pantalla,
+        siguienteOrden(elementosPantalla),
         `Formulario ${numeroFormulario}`,
     );
+    const orden = siguienteOrden([...destino.viewComponentParts, ...destino.viewElementEvents]);
     const control = tipo === "texto"
-        ? new CampoTextoCroma(id, nombre, destino)
-        : new CampoSeleccionCroma(id, nombre, destino);
-    const orden = siguienteOrden(proyecto, [...destino.viewComponentParts, ...destino.viewElementEvents]);
+        ? new CampoTextoCroma(id, nombre, destino, orden)
+        : new CampoSeleccionCroma(id, nombre, destino, orden);
     destino.viewComponentParts.push(control);
     if (!formulario) {
-        const ordenFormulario = siguienteOrden(proyecto, elementosPantalla);
         pantalla.viewElements.push(destino);
-        proyecto.visuales.push(new VisualCroma(destino, { orden: ordenFormulario }));
     }
-    proyecto.visuales.push(new VisualCroma(control, { orden }));
     return { ok: true, pantalla, control, formulario: destino, formularioNuevo: !formulario } as const;
 }

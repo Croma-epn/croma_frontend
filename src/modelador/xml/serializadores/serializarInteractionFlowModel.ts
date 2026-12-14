@@ -1,3 +1,5 @@
+import { Pantalla } from "../../metamodelo/croma/Pantalla";
+import { serializarPantalla } from "./serializarPantalla";
 import type { XMLBuilder } from "xmlbuilder2";
 import type { InteractionFlowModel } from "../../metamodelo/core/InteractionFlowModel";
 import { Window } from "../../metamodelo/extensions/Window";
@@ -13,7 +15,9 @@ export function serializarInteractionFlowModel(
     serializarNamedElement(elemento, modelo);
 
     for (const hijo of modelo.interactionFlowModelElements) {
-        if (hijo instanceof Window) {
+        if (hijo instanceof Pantalla) {
+            serializarPantalla(elemento, hijo);
+        } else if (hijo instanceof Window) {
             serializarWindow(elemento, hijo);
         } else {
             throw new Error(
