@@ -81,7 +81,7 @@ export const Encabezado = ({ onSolicitarCierreSesion }: EncabezadoProps) => {
                     className="group flex shrink-0 items-center gap-separacion-sm rounded-control py-relleno-xs pr-relleno-xs pl-0 text-texto focus-visible:[outline:var(--croma-foco-ancho)_solid_var(--croma-color-foco)] focus-visible:[outline-offset:var(--croma-foco-separacion)]"
                 >
                     <span className="relative grid size-caja-xs place-items-center overflow-hidden rounded-sm shadow-boton [transition:transform_var(--croma-duracion-normal)] group-hover:[transform:scale(var(--croma-escala-hover))]">
-                        <Image src="/icon.png" alt="" fill className="object-cover [border-radius:inherit]" />
+                        <Image src="/icon.png" alt="" fill sizes="auto" className="object-cover [border-radius:inherit]" />
                     </span>
                     <span className="estilo-titulo-md tracking-subtitulo max-celular-sm:hidden">
                         Croma
