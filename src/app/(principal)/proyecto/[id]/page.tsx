@@ -6,6 +6,7 @@ import { useContext, useEffect, useState } from "react";
 import { obtenerProyecto, type ResultadoObtenerProyecto } from "@/actions/proyecto/obtener-proyecto";
 import { Modelador } from "@/components/modelador/Modelador";
 import { ProyectoAbiertoContexto } from "@/components/proyecto/proyecto-abierto/ProveedorProyectoAbierto";
+import { modeloEjemploXML } from "@/modelador/ejemplos/modeloEjemplo";
 
 export default function ProyectoPagina() {
     const { id } = useParams<{ id: string }>();
@@ -35,7 +36,14 @@ function LienzoProyecto({ id }: { id: string }) {
         };
     }, [id, setProyectoAbierto]);
 
-    if (resultado?.estado === "encontrado") return <Modelador nombreProyecto={resultado.nombre} />;
+    if (resultado?.estado === "encontrado") {
+        return (
+            <Modelador
+                nombreProyecto={resultado.nombre}
+                xmlInicial={modeloEjemploXML}
+            />
+        );
+    }
 
     return (
         <main className="flex flex-col items-start gap-separacion-lg p-relleno-4xl">

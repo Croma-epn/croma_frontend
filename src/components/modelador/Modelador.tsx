@@ -4,7 +4,7 @@ import type { NodoPantalla } from "@/interfaces/modelador/elementos/pantalla";
 import type { OnNodesChange } from "@xyflow/react";
 import { Lienzo } from "./lienzo/Lienzo";
 import { PanelHerramientas } from "./panel-herramientas/PanelHerramientas";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { agregarControl, type TipoControlCroma } from "@/modelador/croma/agregarControl";
 import { proyectarPantalla } from "@/modelador/presentacion/proyectarPantalla";
 import { DomainModel } from "@/modelador/metamodelo/core/DomainModel";
@@ -17,8 +17,38 @@ import { obtenerFilasPropiedades } from "@/modelador/presentacion/obtenerFilasPr
 import { Pantalla } from "@/modelador/metamodelo/croma/Pantalla";
 import { Visual } from "@/modelador/metamodelo/croma/Visual";
 import { pantallaANodo } from "@/modelador/adaptadores/reactflow/pantallaANodo";
+import { deserializarIFMLModel } from "@/modelador/xml/deserializadores/deserializarIFMLModel";
+import { modeloANodos } from "@/modelador/adaptadores/reactflow/modeloANodos";
+import { serializarIFMLModel } from "@/modelador/xml/serializadores/serializarIFMLModel";
 
-export const Modelador = ({ nombreProyecto }: { nombreProyecto: string }) => {
+interface ModeladorProps {
+    nombreProyecto: string;
+    xmlInicial?: string;
+}
+
+function crearModeloInicial(
+    nombreProyecto: string,
+    xmlInicial?: string,
+): IFMLModel {
+    if (xmlInicial !== undefined) {
+        return deserializarIFMLModel(xmlInicial);
+    }
+
+    return new IFMLModel(
+        `m-${crypto.randomUUID()}`,
+        nombreProyecto,
+        new InteractionFlowModel(
+            `ifm-${crypto.randomUUID()}`,
+            "Interacción",
+        ),
+        new DomainModel(`dm-${crypto.randomUUID()}`),
+    );
+}
+
+export const Modelador = ({
+    nombreProyecto,
+    xmlInicial,
+}: ModeladorProps) => {
 
     const actualizarPantallas: OnNodesChange<NodoPantalla> = (cambios) => {
         setPantallas((actuales) => cambios.applyTo(actuales));
@@ -28,19 +58,52 @@ export const Modelador = ({ nombreProyecto }: { nombreProyecto: string }) => {
 
     const [propiedadesAbiertas, setPropiedadesAbiertas] = useState(true);
 
-    const [pantallas, setPantallas] = useState<NodoPantalla[]>([]);
+    const [modeloInicial] = useState(() =>
+        crearModeloInicial(nombreProyecto, xmlInicial)
+    );
 
-    const modeloActual = useRef<IFMLModel | null>(null);
-    const agregarPantalla = (posicion?: NodoPantalla["position"]) => {
-        if (!modeloActual.current) {
-            modeloActual.current = new IFMLModel(
-                crypto.randomUUID(),
-                nombreProyecto,
-                new InteractionFlowModel(crypto.randomUUID(), nombreProyecto),
-                new DomainModel(crypto.randomUUID()),
-            );
+    const modeloActual = useRef<IFMLModel>(modeloInicial);
+
+    const [pantallas, setPantallas] = useState<NodoPantalla[]>(() =>
+        modeloANodos(modeloInicial)
+    );
+
+    const guardarModelo = useCallback(() => {
+        try {
+            const xml = serializarIFMLModel(modeloActual.current);
+
+            console.log("XML del modelo actual:");
+            console.log(xml);
+        } catch (error) {
+            console.error("Error al generar el XML:", error);
         }
+    }, []);
 
+    useEffect(() => {
+        const manejarTeclado = (evento: KeyboardEvent) => {
+            const esGuardar =
+                (evento.ctrlKey || evento.metaKey) &&
+                !evento.shiftKey &&
+                !evento.altKey &&
+                evento.key.toLowerCase() === "s";
+
+            if (!esGuardar) return;
+
+            evento.preventDefault();
+
+            if (evento.repeat) return;
+
+            guardarModelo();
+        };
+
+        window.addEventListener("keydown", manejarTeclado);
+
+        return () => {
+            window.removeEventListener("keydown", manejarTeclado);
+        };
+    }, [guardarModelo]);
+
+    const agregarPantalla = (posicion?: NodoPantalla["position"]) => {
         const modeloInterfaz = modeloActual.current.interactionFlowModel;
         const indice = modeloInterfaz.interactionFlowModelElements.length;
         const numero = indice + 1;
@@ -90,7 +153,6 @@ export const Modelador = ({ nombreProyecto }: { nombreProyecto: string }) => {
 
     const agregarControlEnDestino = (tipo: TipoControlCroma, pantallaId: string, formularioId?: string) => {
         const modelo = modeloActual.current;
-        if (!modelo) return;
 
         const resultado = agregarControl(modelo, tipo, pantallaId, formularioId);
         if (!resultado.ok) return;
