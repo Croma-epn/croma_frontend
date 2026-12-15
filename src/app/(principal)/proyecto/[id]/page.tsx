@@ -6,7 +6,6 @@ import { useContext, useEffect, useState } from "react";
 import { obtenerProyecto, type ResultadoObtenerProyecto } from "@/actions/proyecto/obtener-proyecto";
 import { Modelador } from "@/components/modelador/Modelador";
 import { ProyectoAbiertoContexto } from "@/components/proyecto/proyecto-abierto/ProveedorProyectoAbierto";
-import { modeloEjemploXML } from "@/modelador/ejemplos/modeloEjemplo";
 
 export default function ProyectoPagina() {
     const { id } = useParams<{ id: string }>();
@@ -39,8 +38,8 @@ function LienzoProyecto({ id }: { id: string }) {
     if (resultado?.estado === "encontrado") {
         return (
             <Modelador
-                nombreProyecto={resultado.nombre}
-                xmlInicial={modeloEjemploXML}
+                idProyecto={id}
+                xmlInicial={resultado.xml}
             />
         );
     }

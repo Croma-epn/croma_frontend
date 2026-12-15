@@ -7,9 +7,6 @@ import { PanelHerramientas } from "./panel-herramientas/PanelHerramientas";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { agregarControl, type TipoControlCroma } from "@/modelador/croma/agregarControl";
 import { proyectarPantalla } from "@/modelador/presentacion/proyectarPantalla";
-import { DomainModel } from "@/modelador/metamodelo/core/DomainModel";
-import { IFMLModel } from "@/modelador/metamodelo/core/IFMLModel";
-import { InteractionFlowModel } from "@/modelador/metamodelo/core/InteractionFlowModel";
 import { toast } from "../ui/toast";
 import { tokenNumero, tokenPx } from "@/lib/tokens";
 import { PanelPropiedades } from "./panel-propiedades/PanelPropiedades";
@@ -20,33 +17,16 @@ import { pantallaANodo } from "@/modelador/adaptadores/reactflow/pantallaANodo";
 import { deserializarIFMLModel } from "@/modelador/xml/deserializadores/deserializarIFMLModel";
 import { modeloANodos } from "@/modelador/adaptadores/reactflow/modeloANodos";
 import { serializarIFMLModel } from "@/modelador/xml/serializadores/serializarIFMLModel";
+import type { IFMLModel } from "@/modelador/metamodelo/core/IFMLModel";
+import { guardarModelo } from "@/actions/proyecto/guardar-modelo";
 
 interface ModeladorProps {
-    nombreProyecto: string;
-    xmlInicial?: string;
-}
-
-function crearModeloInicial(
-    nombreProyecto: string,
-    xmlInicial?: string,
-): IFMLModel {
-    if (xmlInicial !== undefined) {
-        return deserializarIFMLModel(xmlInicial);
-    }
-
-    return new IFMLModel(
-        `m-${crypto.randomUUID()}`,
-        nombreProyecto,
-        new InteractionFlowModel(
-            `ifm-${crypto.randomUUID()}`,
-            "Interacción",
-        ),
-        new DomainModel(`dm-${crypto.randomUUID()}`),
-    );
+    idProyecto: string;
+    xmlInicial: string;
 }
 
 export const Modelador = ({
-    nombreProyecto,
+    idProyecto,
     xmlInicial,
 }: ModeladorProps) => {
 
@@ -59,7 +39,7 @@ export const Modelador = ({
     const [propiedadesAbiertas, setPropiedadesAbiertas] = useState(true);
 
     const [modeloInicial] = useState(() =>
-        crearModeloInicial(nombreProyecto, xmlInicial)
+        deserializarIFMLModel(xmlInicial)
     );
 
     const modeloActual = useRef<IFMLModel>(modeloInicial);
@@ -68,16 +48,29 @@ export const Modelador = ({
         modeloANodos(modeloInicial)
     );
 
-    const guardarModelo = useCallback(() => {
+    const guardando = useRef(false);
+
+    const manejarGuardado = useCallback(async () => {
+        if (guardando.current) return;
+
+        guardando.current = true;
+
         try {
             const xml = serializarIFMLModel(modeloActual.current);
 
-            console.log("XML del modelo actual:");
+            console.log("XML enviado al servidor:");
             console.log(xml);
+
+            const resultado = await guardarModelo(idProyecto, xml);
+
+            console.log("Resultado del guardado:", resultado);
+
         } catch (error) {
             console.error("Error al generar el XML:", error);
+        } finally {
+            guardando.current = false;
         }
-    }, []);
+    }, [idProyecto]);
 
     useEffect(() => {
         const manejarTeclado = (evento: KeyboardEvent) => {
@@ -93,7 +86,7 @@ export const Modelador = ({
 
             if (evento.repeat) return;
 
-            guardarModelo();
+            void manejarGuardado();
         };
 
         window.addEventListener("keydown", manejarTeclado);
@@ -101,7 +94,7 @@ export const Modelador = ({
         return () => {
             window.removeEventListener("keydown", manejarTeclado);
         };
-    }, [guardarModelo]);
+    }, [manejarGuardado]);
 
     const agregarPantalla = (posicion?: NodoPantalla["position"]) => {
         const modeloInterfaz = modeloActual.current.interactionFlowModel;
