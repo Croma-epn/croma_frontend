@@ -2,13 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Proyecto } from "@/interfaces/proyecto/proyecto";
 import { MenuProyecto } from "../menu-proyecto/MenuProyecto";
-
-const formatoFecha = new Intl.DateTimeFormat("es-EC", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "America/Guayaquil",
-});
+import { formatearUltimoGuardado } from "@/lib/formatear-ultimo-guardado";
 
 export const TarjetaProyecto = ({
     proyecto,
@@ -25,7 +19,7 @@ export const TarjetaProyecto = ({
         .join("")
         .toLocaleUpperCase("es");
 
-    const fecha = formatoFecha.format(new Date(proyecto.actualizado_en));
+    const fecha = formatearUltimoGuardado(proyecto.actualizado_en);
     const pantallas = proyecto.cantidad_pantallas === 1 ? "pantalla" : "pantallas";
 
     return (
@@ -71,7 +65,7 @@ export const TarjetaProyecto = ({
 
                 <div className="mt-auto flex items-center justify-between gap-separacion-sm pt-relleno-lg estilo-cuerpo-sm text-texto-secundario">
                     <span>
-                        Actualizado <time dateTime={proyecto.actualizado_en}>{fecha}</time>
+                        Último guardado: <time dateTime={proyecto.actualizado_en}>{fecha}</time>
                     </span>
                     <span className="shrink-0 rounded-xs bg-fondo px-relleno-sm py-relleno-xs whitespace-nowrap">
                         {proyecto.cantidad_pantallas} {pantallas}

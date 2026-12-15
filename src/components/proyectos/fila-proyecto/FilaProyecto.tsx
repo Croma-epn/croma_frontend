@@ -3,13 +3,7 @@ import { LuChevronRight } from "react-icons/lu";
 import type { Proyecto } from "@/interfaces/proyecto/proyecto";
 import Link from "next/link";
 import { MenuProyecto } from "../menu-proyecto/MenuProyecto";
-
-const formatoFecha = new Intl.DateTimeFormat("es-EC", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "America/Guayaquil",
-});
+import { formatearUltimoGuardado } from "@/lib/formatear-ultimo-guardado";
 
 export const FilaProyecto = ({
     proyecto,
@@ -26,7 +20,7 @@ export const FilaProyecto = ({
         .join("")
         .toLocaleUpperCase("es");
 
-    const fecha = formatoFecha.format(new Date(proyecto.actualizado_en));
+    const fecha = formatearUltimoGuardado(proyecto.actualizado_en);
     const pantallas = proyecto.cantidad_pantallas === 1 ? "pantalla" : "pantallas";
 
     return (
@@ -67,7 +61,7 @@ export const FilaProyecto = ({
 
             <div className="flex shrink-0 items-center gap-separacion-md estilo-cuerpo-sm text-texto-secundario max-celular:hidden">
                 <span>
-                    Actualizado <time dateTime={proyecto.actualizado_en}>{fecha}</time>
+                    Último guardado: <time dateTime={proyecto.actualizado_en}>{fecha}</time>
                 </span>
                 <span className="rounded-xs bg-fondo px-relleno-sm py-relleno-xs whitespace-nowrap">
                     {proyecto.cantidad_pantallas} {pantallas}
