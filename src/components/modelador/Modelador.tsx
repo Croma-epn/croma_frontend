@@ -4,7 +4,7 @@ import type { NodoPantalla } from "@/interfaces/modelador/elementos/pantalla";
 import type { OnNodesChange } from "@xyflow/react";
 import { Lienzo } from "./lienzo/Lienzo";
 import { PanelHerramientas } from "./panel-herramientas/PanelHerramientas";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { agregarControl, type TipoControlCroma } from "@/modelador/croma/agregarControl";
 import { proyectarPantalla } from "@/modelador/presentacion/proyectarPantalla";
 import { toast } from "../ui/toast";
@@ -16,9 +16,8 @@ import { Visual } from "@/modelador/metamodelo/croma/Visual";
 import { pantallaANodo } from "@/modelador/adaptadores/reactflow/pantallaANodo";
 import { deserializarIFMLModel } from "@/modelador/xml/deserializadores/deserializarIFMLModel";
 import { modeloANodos } from "@/modelador/adaptadores/reactflow/modeloANodos";
-import { serializarIFMLModel } from "@/modelador/xml/serializadores/serializarIFMLModel";
+import { useGuardadoModelo } from "@/hooks/modelador/useGuardadoModelo";
 import type { IFMLModel } from "@/modelador/metamodelo/core/IFMLModel";
-import { guardarModelo } from "@/actions/proyecto/guardar-modelo";
 
 interface ModeladorProps {
     idProyecto: string;
@@ -44,33 +43,11 @@ export const Modelador = ({
 
     const modeloActual = useRef<IFMLModel>(modeloInicial);
 
+    const { modificarModelo, manejarGuardado } = useGuardadoModelo(idProyecto, modeloActual);
+
     const [pantallas, setPantallas] = useState<NodoPantalla[]>(() =>
         modeloANodos(modeloInicial)
     );
-
-    const guardando = useRef(false);
-
-    const manejarGuardado = useCallback(async () => {
-        if (guardando.current) return;
-
-        guardando.current = true;
-
-        try {
-            const xml = serializarIFMLModel(modeloActual.current);
-
-            console.log("XML enviado al servidor:");
-            console.log(xml);
-
-            const resultado = await guardarModelo(idProyecto, xml);
-
-            console.log("Resultado del guardado:", resultado);
-
-        } catch (error) {
-            console.error("Error al generar el XML:", error);
-        } finally {
-            guardando.current = false;
-        }
-    }, [idProyecto]);
 
     useEffect(() => {
         const manejarTeclado = (evento: KeyboardEvent) => {
@@ -120,7 +97,10 @@ export const Modelador = ({
             new Visual(posicionFinal.x, posicionFinal.y),
         );
 
-        modeloInterfaz.interactionFlowModelElements.push(pantalla);
+        modificarModelo((modelo) => {
+            modelo.interactionFlowModel.interactionFlowModelElements.push(pantalla);
+            return { ok: true };
+        });
 
         const nuevaPantalla: NodoPantalla = {
             ...pantallaANodo(pantalla),
@@ -151,9 +131,9 @@ export const Modelador = ({
     };
 
     const agregarControlEnDestino = (tipo: TipoControlCroma, pantallaId: string, formularioId?: string) => {
-        const modelo = modeloActual.current;
-
-        const resultado = agregarControl(modelo, tipo, pantallaId, formularioId);
+        const resultado = modificarModelo((modelo) =>
+            agregarControl(modelo, tipo, pantallaId, formularioId)
+        );
         if (!resultado.ok) return;
         const elementos = proyectarPantalla(resultado.pantalla);
 

@@ -25,7 +25,12 @@ function LienzoProyecto({ id }: { id: string }) {
 
             setResultado(detalle);
             if (detalle.estado === "encontrado") {
-                setProyectoAbierto?.({ id, nombre: detalle.nombre });
+                setProyectoAbierto?.({
+                    id,
+                    nombre: detalle.nombre,
+                    actualizado_en: detalle.actualizado_en,
+                    estadoGuardado: "sin-cambios",
+                });
             }
         });
 

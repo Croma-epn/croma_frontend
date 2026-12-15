@@ -18,6 +18,8 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { InformacionGuardado } from "../modelador/guardado/InformacionGuardado";
+import { BotonGuardar } from "../modelador/guardado/BotonGuardar";
 
 interface EncabezadoProps {
     onSolicitarCierreSesion?: () => void;
@@ -30,9 +32,12 @@ export const Encabezado = ({ onSolicitarCierreSesion }: EncabezadoProps) => {
     const router = useRouter();
     const ruta = usePathname();
     const proyectoAbierto = useContext(ProyectoAbiertoContexto)?.proyectoAbierto;
-    const tituloProyecto = proyectoAbierto && ruta === `/proyecto/${proyectoAbierto.id}`
-        ? proyectoAbierto.nombre
-        : "";
+    const proyectoEnLienzo =
+        proyectoAbierto && ruta === `/proyecto/${proyectoAbierto.id}`
+            ? proyectoAbierto
+            : null;
+
+    const tituloProyecto = proyectoEnLienzo?.nombre ?? "";
     // Determina el título del contexto según la ruta actual
     const tituloContexto = ruta === "/proyectos"
         ? "Mis proyectos"
@@ -99,6 +104,21 @@ export const Encabezado = ({ onSolicitarCierreSesion }: EncabezadoProps) => {
                     </div>
                 )}
             </div>
+
+            {proyectoEnLienzo && (
+                <div className="ml-auto flex min-w-0 items-center gap-separacion-md">
+                    <InformacionGuardado
+                        ultimoGuardado={proyectoEnLienzo.actualizado_en}
+                    />
+
+                    {proyectoEnLienzo.onGuardar && (
+                        <BotonGuardar
+                            estado={proyectoEnLienzo.estadoGuardado}
+                            onGuardar={proyectoEnLienzo.onGuardar}
+                        />
+                    )}
+                </div>
+            )}
 
             <DropdownMenu>
                 <DropdownMenuTrigger
