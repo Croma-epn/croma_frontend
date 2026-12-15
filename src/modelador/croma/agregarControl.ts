@@ -69,7 +69,7 @@ export function agregarControl(
     const id = crypto.randomUUID();
 
     if (tipo === "contenido") {
-        const control = new ContenidoCroma(id, nombre, pantalla, siguienteOrden(elementosPantalla));
+        const control = new ContenidoCroma(id, nombre, siguienteOrden(elementosPantalla));
         pantalla.viewElements.push(control);
         return { ok: true, pantalla, control, formulario, formularioNuevo: false } as const;
     }
@@ -79,9 +79,10 @@ export function agregarControl(
             ? [...formulario.viewComponentParts, ...formulario.viewElementEvents]
             : elementosPantalla);
         const control = formulario
-            ? new BotonEnvioCroma(id, nombre, formulario, orden)
-            : new BotonCroma(id, nombre, pantalla, orden);
-        control.viewElement.viewElementEvents.push(control);
+            ? new BotonEnvioCroma(id, nombre, orden)
+            : new BotonCroma(id, nombre, orden);
+        const propietario = formulario ?? pantalla;
+        propietario.viewElementEvents.push(control);
         return { ok: true, pantalla, control, formulario, formularioNuevo: false } as const;
     }
 
@@ -89,14 +90,13 @@ export function agregarControl(
     const destino = formulario ?? new FormularioCroma(
         crypto.randomUUID(),
         `frm${numeroFormulario}`,
-        pantalla,
         siguienteOrden(elementosPantalla),
         `Formulario ${numeroFormulario}`,
     );
     const orden = siguienteOrden([...destino.viewComponentParts, ...destino.viewElementEvents]);
     const control = tipo === "texto"
-        ? new CampoTextoCroma(id, nombre, destino, orden)
-        : new CampoSeleccionCroma(id, nombre, destino, orden);
+        ? new CampoTextoCroma(id, nombre, orden)
+        : new CampoSeleccionCroma(id, nombre, orden);
     destino.viewComponentParts.push(control);
     if (!formulario) {
         pantalla.viewElements.push(destino);
