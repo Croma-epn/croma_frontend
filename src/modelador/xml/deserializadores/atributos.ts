@@ -2,6 +2,7 @@ export interface ElementoXML {
     readonly tagName: string;
     readonly childElementCount: number;
     readonly children: Iterable<ElementoXML>;
+    readonly textContent: string | null;
 
     getAttribute(nombre: string): string | null;
 }

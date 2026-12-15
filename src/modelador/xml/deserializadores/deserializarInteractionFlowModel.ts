@@ -1,7 +1,6 @@
 import { InteractionFlowModel } from "../../metamodelo/core/InteractionFlowModel";
 import type { ElementoXML } from "./atributos";
 import { leerAtributoObligatorio } from "./atributos";
-import { deserializarWindow } from "./deserializarWindow";
 import { deserializarPantalla } from "./deserializarPantalla";
 
 export function deserializarInteractionFlowModel(
@@ -23,14 +22,6 @@ export function deserializarInteractionFlowModel(
             case "Pantalla":
                 modelo.interactionFlowModelElements.push(deserializarPantalla(hijo));
                 break;
-
-            case "Window": {
-                const ventana = deserializarWindow(hijo);
-
-                modelo.interactionFlowModelElements.push(ventana);
-
-                break;
-            }
 
             default:
                 throw new Error(

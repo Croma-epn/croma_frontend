@@ -1,7 +1,6 @@
 import { IFMLModel } from "./metamodelo/core/IFMLModel";
 import { InteractionFlowModel } from "./metamodelo/core/InteractionFlowModel";
 import { DomainModel } from "./metamodelo/core/DomainModel";
-import { Window } from "./metamodelo/extensions/Window";
 import { serializarIFMLModel } from "./xml/serializadores/serializarIFMLModel";
 import { deserializarIFMLModel } from "./xml/deserializadores/deserializarIFMLModel";
 import { deepStrictEqual, match, throws } from "node:assert/strict";
@@ -9,6 +8,7 @@ import { Pantalla } from "./metamodelo/croma/Pantalla";
 import { Visual } from "./metamodelo/croma/Visual";
 
 import { pantallaANodo } from "./adaptadores/reactflow/pantallaANodo";
+import { Parrafo } from "./metamodelo/croma/Parrafo";
 
 // Crear los submodelos
 const modeloInteraccion = new InteractionFlowModel(
@@ -18,20 +18,37 @@ const modeloInteraccion = new InteractionFlowModel(
 
 const modeloDominio = new DomainModel("dm1", "Dominio");
 
-// Crear las ventanas
-const ventana1 = new Window("w1", "Inicio de sesión");
+// Crear las pantallas
+const pantalla1 = new Pantalla(
+    "VC-02",
+    "Registro",
+    "registro",
+    new Visual(750, 180),
+);
 
-const ventana2 = new Window("w2", "Confirmar borrado");
-ventana2.isModal = true;
+const pantalla2 = new Pantalla(
+    "VC-03",
+    "Confirmar borrado",
+    "confirmarBorrado",
+    new Visual(250, 500),
+);
 
-const ventana3 = new Window("w3", "Recuperar contraseña");
-ventana3.isNewWindow = true;
+pantalla2.isModal = true;
 
-// Incorporar las ventanas
+const pantalla3 = new Pantalla(
+    "VC-04",
+    "Recuperar contraseña",
+    "recuperarContrasena",
+    new Visual(750, 500),
+);
+
+pantalla3.isNewWindow = true;
+
+// Incorporar las pantallas
 modeloInteraccion.interactionFlowModelElements.push(
-    ventana1,
-    ventana2,
-    ventana3,
+    pantalla1,
+    pantalla2,
+    pantalla3,
 );
 
 // Crear el modelo IFML
@@ -102,3 +119,51 @@ const nodoPantalla = pantallaANodo(pantalla);
 
 console.log("Nodo de React Flow:");
 console.dir(nodoPantalla, { depth: null });
+
+
+// --------------------------
+// Crear los párrafos
+const parrafo1 = new Parrafo(
+    "P-01",
+    "Bienvenida",
+    "mensajeBienvenida",
+    "Bienvenido al sistema de bibliotecas.",
+);
+
+const parrafo2 = new Parrafo(
+    "P-02",
+    "Instrucciones",
+    "instrucciones",
+    "Ingresa tus credenciales para continuar.",
+);
+
+// Incorporar los párrafos a la pantalla
+pantalla.viewElements.push(parrafo1, parrafo2);
+
+console.dir(pantalla, { depth: null });
+
+// Serializar el modelo con párrafos
+const xmlConParrafos = serializarIFMLModel(modelo);
+
+console.log("XML con párrafos:");
+console.log(xmlConParrafos);
+
+// Reconstruir el modelo completo
+const modeloConParrafosRecuperado =
+    deserializarIFMLModel(xmlConParrafos);
+
+console.log("Modelo recuperado con párrafos:");
+console.dir(modeloConParrafosRecuperado, { depth: null });
+
+// Comprobar la equivalencia de los modelos
+deepStrictEqual(modeloConParrafosRecuperado, modelo);
+
+// Comprobar la equivalencia del XML
+const xmlConParrafosRecuperado =
+    serializarIFMLModel(modeloConParrafosRecuperado);
+
+deepStrictEqual(xmlConParrafosRecuperado, xmlConParrafos);
+
+console.log(
+    "Prueba de ida y vuelta con párrafos completada correctamente.",
+);

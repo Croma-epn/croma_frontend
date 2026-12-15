@@ -7,7 +7,10 @@ import { deserializarInteractionFlowModel } from "./deserializarInteractionFlowM
 import { deserializarDomainModel } from "./deserializarDomainModel";
 
 export function deserializarIFMLModel(xml: string): IFMLModel {
-    const documento = create(xml).root().node.ownerDocument;
+    const documento = create(
+        { skipWhitespaceOnlyText: false },
+        xml,
+    ).root().node.ownerDocument;
 
     if (!documento) {
         throw new Error("No se pudo obtener el documento XML.");
