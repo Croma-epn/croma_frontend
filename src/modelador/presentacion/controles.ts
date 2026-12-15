@@ -5,6 +5,6 @@ export const herramientasControl = {
     texto: { icono: TextCursorInput, nombre: "Campo de texto", descripcion: "Para escribir un dato" },
     seleccion: { icono: SquareChevronDown, nombre: "Campo de selección", descripcion: "Desplegable, opciones o casillas" },
     boton: { icono: RectangleHorizontal, nombre: "Botón", descripcion: "Botón o enlace: dispara una acción" },
-    contenido: { icono: Type, nombre: "Contenido", descripcion: "Título, párrafo, etiqueta, imagen o dato" },
+    parrafo: { icono: Type, nombre: "Párrafo", descripcion: "Texto que se muestra en la pantalla" },
 } satisfies Record<TipoControlCroma, object>;
 

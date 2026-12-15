@@ -187,7 +187,7 @@ export const Modelador = ({
             actual.tipo === "formulario" &&
             (actual.id === elementoId || actual.controles.some((control) => control.id === elementoId)),
         );
-        agregarControlEnDestino(tipo, pantallaSeleccionada.id, tipo === "contenido" ? undefined : formulario?.id);
+        agregarControlEnDestino(tipo, pantallaSeleccionada.id, tipo === "parrafo" ? undefined : formulario?.id);
     };
 
     const pantallaSeleccionada = pantallas.find((nodo) => nodo.selected);

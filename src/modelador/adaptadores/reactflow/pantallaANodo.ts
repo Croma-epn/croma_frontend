@@ -1,5 +1,6 @@
 import type { NodoPantalla } from "@/interfaces/modelador/elementos/pantalla";
 import type { Pantalla } from "../../metamodelo/croma/Pantalla";
+import { proyectarPantalla } from "../../presentacion/proyectarPantalla";
 
 export function pantallaANodo(pantalla: Pantalla): NodoPantalla {
     return {
@@ -13,6 +14,7 @@ export function pantallaANodo(pantalla: Pantalla): NodoPantalla {
             codigo: pantalla.id,
             nombre: pantalla.name,
             nombreTecnico: pantalla.nombreTecnico,
+            elementos: proyectarPantalla(pantalla),
         },
     };
 }

@@ -5,7 +5,7 @@ import { BotonCroma } from "./BotonCroma";
 import { BotonEnvioCroma } from "./BotonEnvioCroma";
 import { CampoSeleccionCroma } from "./CampoSeleccionCroma";
 import { CampoTextoCroma } from "./CampoTextoCroma";
-import { ContenidoCroma } from "./ContenidoCroma";
+import { Parrafo } from "../metamodelo/croma/Parrafo";
 import { FormularioCroma } from "./FormularioCroma";
 import type { IFMLModel } from "../metamodelo/core/IFMLModel";
 
@@ -13,7 +13,7 @@ const prefijos = {
     texto: "txt",
     seleccion: "sel",
     boton: "btn",
-    contenido: "cnt",
+    parrafo: "Parrafo",
 };
 
 export type TipoControlCroma = keyof typeof prefijos;
@@ -25,8 +25,32 @@ function primerNumeroLibre(nombres: Set<string>, prefijo: string) {
     return numero;
 }
 
+function crearParrafo(modelo: IFMLModel): Parrafo {
+    const interaccion = modelo.interactionFlowModel;
+    const ids = new Set([modelo.id, interaccion.id, modelo.domainModel.id]);
+    const nombres = new Set<string>();
+    for (const elemento of interaccion.interactionFlowModelElements) {
+        ids.add(elemento.id);
+        if (!(elemento instanceof Pantalla)) continue;
+        for (const hijo of elemento.viewElements) {
+            ids.add(hijo.id);
+            if (hijo instanceof Parrafo) nombres.add(hijo.nombreTecnico.toLowerCase());
+        }
+    }
+
+    let numero = 1;
+    while (true) {
+        const codigo = `P-${String(numero).padStart(2, "0")}`;
+        const tecnico = `${prefijos.parrafo}${numero}`;
+        if (!ids.has(codigo) && !nombres.has(tecnico.toLowerCase())) {
+            return new Parrafo(codigo, `Nuevo párrafo ${numero}`, tecnico, "");
+        }
+        numero++;
+    }
+}
+
 function siguienteOrden(elementos: InteractionFlowElement[]) {
-    let ultimo = 0;
+    let ultimo = elementos.length;
     for (const elemento of elementos) {
         if ("orden" in elemento && typeof elemento.orden === "number") {
             ultimo = Math.max(ultimo, elemento.orden);
@@ -54,8 +78,11 @@ export function agregarControl(
     if (formularioId !== undefined && !formulario) {
         return { ok: false, motivo: "formulario-inexistente" } as const;
     }
-    if (tipo === "contenido" && formulario) {
-        return { ok: false, motivo: "contenido-en-formulario" } as const;
+    if (tipo === "parrafo") {
+        if (formulario) return { ok: false, motivo: "parrafo-en-formulario" } as const;
+        const control = crearParrafo(modelo);
+        pantalla.viewElements.push(control);
+        return { ok: true, pantalla, control, formulario, formularioNuevo: false } as const;
     }
 
     const elementosPantalla = [...pantalla.viewElements, ...pantalla.viewElementEvents];
@@ -67,12 +94,6 @@ export function agregarControl(
     const prefijo = prefijos[tipo];
     const nombre = `${prefijo}${primerNumeroLibre(nombres, prefijo)}`;
     const id = crypto.randomUUID();
-
-    if (tipo === "contenido") {
-        const control = new ContenidoCroma(id, nombre, siguienteOrden(elementosPantalla));
-        pantalla.viewElements.push(control);
-        return { ok: true, pantalla, control, formulario, formularioNuevo: false } as const;
-    }
 
     if (tipo === "boton") {
         const orden = siguienteOrden(formulario
