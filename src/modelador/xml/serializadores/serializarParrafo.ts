@@ -10,6 +10,5 @@ export function serializarParrafo(
 
     serializarNamedElement(elemento, parrafo);
 
-    elemento.att("nombreTecnico", parrafo.nombreTecnico);
     elemento.txt(parrafo.texto);
 }

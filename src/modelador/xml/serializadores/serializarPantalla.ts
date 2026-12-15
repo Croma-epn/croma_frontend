@@ -12,13 +12,13 @@ export function serializarPantalla(
 
     if (!Number.isFinite(coorX) || !Number.isFinite(coorY)) {
         throw new Error(
-            `Las coordenadas de ${pantalla.id} deben ser números finitos.`,
+            `Las coordenadas de ${pantalla.codigo} deben ser números finitos.`,
         );
     }
 
     if (pantalla.viewElementEvents.length > 0) {
         throw new Error(
-            `Todavía no se pueden serializar los eventos de ${pantalla.id}.`,
+            `Todavía no se pueden serializar los eventos de ${pantalla.codigo}.`,
         );
     }
 
@@ -50,7 +50,8 @@ export function serializarPantalla(
     }
 
     // Atributos de Pantalla y Visual
-    elemento.att("nombreTecnico", pantalla.nombreTecnico);
+    elemento.att("nombreNegocio", pantalla.nombreNegocio);
+    elemento.att("codigo", pantalla.codigo);
     elemento.att("coorX", String(coorX));
     elemento.att("coorY", String(coorY));
 
@@ -60,7 +61,7 @@ export function serializarPantalla(
             serializarParrafo(elemento, hijo);
         } else {
             throw new Error(
-                `No existe un serializador para el elemento ${hijo.id}.`,
+                "El modelo contiene un elemento que todavía no se puede guardar.",
             );
         }
     }

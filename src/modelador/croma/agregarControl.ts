@@ -13,7 +13,7 @@ const prefijos = {
     texto: "txt",
     seleccion: "sel",
     boton: "btn",
-    parrafo: "Parrafo",
+    parrafo: "p",
 };
 
 export type TipoControlCroma = keyof typeof prefijos;
@@ -27,26 +27,16 @@ function primerNumeroLibre(nombres: Set<string>, prefijo: string) {
 
 function crearParrafo(modelo: IFMLModel): Parrafo {
     const interaccion = modelo.interactionFlowModel;
-    const ids = new Set([modelo.id, interaccion.id, modelo.domainModel.id]);
     const nombres = new Set<string>();
     for (const elemento of interaccion.interactionFlowModelElements) {
-        ids.add(elemento.id);
         if (!(elemento instanceof Pantalla)) continue;
         for (const hijo of elemento.viewElements) {
-            ids.add(hijo.id);
-            if (hijo instanceof Parrafo) nombres.add(hijo.nombreTecnico.toLowerCase());
+            if (hijo instanceof Parrafo) nombres.add(hijo.name.toLowerCase());
         }
     }
 
-    let numero = 1;
-    while (true) {
-        const codigo = `P-${String(numero).padStart(2, "0")}`;
-        const tecnico = `${prefijos.parrafo}${numero}`;
-        if (!ids.has(codigo) && !nombres.has(tecnico.toLowerCase())) {
-            return new Parrafo(codigo, `Nuevo párrafo ${numero}`, tecnico, "");
-        }
-        numero++;
-    }
+    const numero = primerNumeroLibre(nombres, prefijos.parrafo.toLowerCase());
+    return new Parrafo(`id-${crypto.randomUUID()}`, `${prefijos.parrafo}${numero}`);
 }
 
 function siguienteOrden(elementos: InteractionFlowElement[]) {
@@ -93,7 +83,7 @@ export function agregarControl(
     ).map((elemento) => elemento.name.toLowerCase()));
     const prefijo = prefijos[tipo];
     const nombre = `${prefijo}${primerNumeroLibre(nombres, prefijo)}`;
-    const id = crypto.randomUUID();
+    const id = `id-${crypto.randomUUID()}`;
 
     if (tipo === "boton") {
         const orden = siguienteOrden(formulario
@@ -109,7 +99,7 @@ export function agregarControl(
 
     const numeroFormulario = primerNumeroLibre(nombres, "frm");
     const destino = formulario ?? new FormularioCroma(
-        crypto.randomUUID(),
+        `id-${crypto.randomUUID()}`,
         `frm${numeroFormulario}`,
         siguienteOrden(elementosPantalla),
         `Formulario ${numeroFormulario}`,

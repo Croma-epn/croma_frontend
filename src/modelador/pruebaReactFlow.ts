@@ -7,23 +7,26 @@ const xml = `
     <InteractionFlowModel id="ifm1" name="Interacción">
 
         <Pantalla
-            id="VC-01"
-            name="Inicio de sesión"
-            nombreTecnico="inicioSesion"
+            id="id-pantalla-01"
+            codigo="VC-01"
+            name="inicioSesion"
+            nombreNegocio="Inicio de sesión"
             coorX="250"
             coorY="180"/>
 
         <Pantalla
-            id="VC-02"
-            name="Registro de usuario"
-            nombreTecnico="registroUsuario"
+            id="id-pantalla-02"
+            codigo="VC-02"
+            name="registroUsuario"
+            nombreNegocio="Registro de usuario"
             coorX="750"
             coorY="180"/>
 
         <Pantalla
-            id="VC-03"
-            name="Recuperar contraseña"
-            nombreTecnico="recuperarContrasena"
+            id="id-pantalla-03"
+            codigo="VC-03"
+            name="recuperarContrasena"
+            nombreNegocio="Recuperar contraseña"
             coorX="250"
             coorY="500"/>
 

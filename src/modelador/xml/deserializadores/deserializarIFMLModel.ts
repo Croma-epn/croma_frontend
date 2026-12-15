@@ -22,6 +22,17 @@ export function deserializarIFMLModel(xml: string): IFMLModel {
         throw new Error("El documento debe tener una raíz IFMLModel.");
     }
 
+    const ids = new Set<string>();
+    const elementos = documento.getElementsByTagName("*");
+    for (let i = 0; i < elementos.length; i++) {
+        const valor = elementos.item(i)?.getAttribute("id");
+        if (valor == null) continue;
+        if (!valor.trim() || ids.has(valor)) {
+            throw new Error("El modelo contiene un identificador vacío o repetido.");
+        }
+        ids.add(valor);
+    }
+
     const id = leerAtributoObligatorio(raiz, "id");
     const nombre = leerAtributoObligatorio(raiz, "name");
 

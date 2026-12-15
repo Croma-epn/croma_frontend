@@ -5,7 +5,8 @@ export class Pantalla extends Window {
     constructor(
         id: string,
         name: string,
-        public readonly nombreTecnico: string,
+        public readonly nombreNegocio: string,
+        public readonly codigo: string,
         public visual: Visual,
     ) {
         super(id, name);

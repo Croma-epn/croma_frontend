@@ -18,13 +18,10 @@ export function deserializarParrafo(
     }
 
     const id = leerAtributoObligatorio(elemento, "id");
-    const nombre = leerAtributoObligatorio(elemento, "name");
-    const nombreTecnico = leerAtributoObligatorio(
-        elemento,
-        "nombreTecnico",
-    );
+    // Los documentos anteriores guardaban el nombre técnico por separado.
+    const nombreTecnico = elemento.getAttribute("nombreTecnico") ?? leerAtributoObligatorio(elemento, "name");
 
     const texto = elemento.textContent ?? "";
 
-    return new Parrafo(id, nombre, nombreTecnico, texto);
+    return new Parrafo(id, nombreTecnico, texto);
 }

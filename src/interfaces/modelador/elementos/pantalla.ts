@@ -3,7 +3,6 @@ import type { TipoControlCroma } from "@/modelador/croma/agregarControl";
 
 export interface ControlEnLienzo {
     id: string;
-    nombre?: string;
     nombreTecnico: string;
     texto: string;
     tipo: TipoControlCroma | "envio";

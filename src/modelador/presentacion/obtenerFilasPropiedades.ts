@@ -38,10 +38,8 @@ export function obtenerFilasPropiedades(pantalla: NodoPantalla | undefined) {
             return [
                 { icono: herramienta.icono, etiqueta: "Tipo", valor: herramienta.nombre },
                 { icono: Layers, etiqueta: "Elemento IFML", valor: nombresIfml.parrafo },
-                { icono: Briefcase, etiqueta: "Nombre de negocio", valor: elemento.nombre ?? "" },
-                { icono: Hash, etiqueta: "Código", valor: elemento.id },
+                { icono: Type, etiqueta: "Texto visible", valor: elemento.texto },
                 { icono: Code, etiqueta: "Nombre técnico", valor: elemento.nombreTecnico },
-                { icono: Type, etiqueta: "Texto", valor: elemento.texto },
             ];
         }
 

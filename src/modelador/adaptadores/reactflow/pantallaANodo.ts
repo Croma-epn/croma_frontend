@@ -11,9 +11,9 @@ export function pantallaANodo(pantalla: Pantalla): NodoPantalla {
             y: pantalla.visual.coorY,
         },
         data: {
-            codigo: pantalla.id,
-            nombre: pantalla.name,
-            nombreTecnico: pantalla.nombreTecnico,
+            codigo: pantalla.codigo,
+            nombre: pantalla.nombreNegocio,
+            nombreTecnico: pantalla.name,
             elementos: proyectarPantalla(pantalla),
         },
     };

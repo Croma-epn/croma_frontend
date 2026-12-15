@@ -17,7 +17,7 @@ export function serializarInteractionFlowModel(
             serializarPantalla(elemento, hijo);
         } else {
             throw new Error(
-                `No existe un serializador para el elemento ${hijo.id}.`,
+                "El modelo contiene un elemento que todavía no se puede guardar.",
             );
         }
     }

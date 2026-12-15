@@ -30,10 +30,16 @@ export function deserializarPantalla(
         );
     }
 
+    // En el formato anterior, name contenía el nombre de negocio.
+    const name = leerAtributoObligatorio(elemento, "name");
+    const tecnicoAnterior = elemento.getAttribute("nombreNegocio") === null
+        ? elemento.getAttribute("nombreTecnico")
+        : null;
     const pantalla = new Pantalla(
         leerAtributoObligatorio(elemento, "id"),
-        leerAtributoObligatorio(elemento, "name"),
-        leerAtributoObligatorio(elemento, "nombreTecnico"),
+        tecnicoAnterior ?? name,
+        tecnicoAnterior === null ? leerAtributoObligatorio(elemento, "nombreNegocio") : name,
+        leerAtributoObligatorio(elemento, "codigo"),
         new Visual(
             leerCoordenada(elemento, "coorX"),
             leerCoordenada(elemento, "coorY"),

@@ -106,7 +106,12 @@ export const Modelador = ({
     const agregarPantalla = (posicion?: NodoPantalla["position"]) => {
         const modeloInterfaz = modeloActual.current.interactionFlowModel;
         const indice = modeloInterfaz.interactionFlowModelElements.length;
-        const numero = indice + 1;
+        const codigos = new Set(modeloInterfaz.interactionFlowModelElements
+            .filter((elemento) => elemento instanceof Pantalla)
+            .map((pantalla) => pantalla.codigo));
+        let numero = indice + 1;
+        const codigoPantalla = (n: number) => `VC-${String(n).padStart(2, "0")}`;
+        while (codigos.has(codigoPantalla(numero))) numero++;
         const columnas = tokenNumero("lienzo-columnas");
         // React Flow ubica el nodo por su centro.
         const posicionFinal = posicion ?? {
@@ -115,9 +120,10 @@ export const Modelador = ({
         };
 
         const pantalla = new Pantalla(
-            `VC-${String(numero).padStart(2, "0")}`,
-            `Nueva pantalla ${numero}`,
+            `id-${crypto.randomUUID()}`,
             `Pantalla${numero}`,
+            `Nueva pantalla ${numero}`,
+            codigoPantalla(numero),
             new Visual(posicionFinal.x, posicionFinal.y),
         );
 

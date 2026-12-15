@@ -4,8 +4,7 @@ import type { Parrafo } from "../../metamodelo/croma/Parrafo";
 export function parrafoAControl(parrafo: Parrafo): ControlEnLienzo {
     return {
         id: parrafo.id,
-        nombre: parrafo.name,
-        nombreTecnico: parrafo.nombreTecnico,
+        nombreTecnico: parrafo.name,
         texto: parrafo.texto,
         tipo: "parrafo",
     };

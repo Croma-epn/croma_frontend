@@ -20,25 +20,28 @@ const modeloDominio = new DomainModel("dm1", "Dominio");
 
 // Crear las pantallas
 const pantalla1 = new Pantalla(
-    "VC-02",
-    "Registro",
+    "id-pantalla-02",
     "registro",
+    "Registro",
+    "VC-02",
     new Visual(750, 180),
 );
 
 const pantalla2 = new Pantalla(
-    "VC-03",
-    "Confirmar borrado",
+    "id-pantalla-03",
     "confirmarBorrado",
+    "Confirmar borrado",
+    "VC-03",
     new Visual(250, 500),
 );
 
 pantalla2.isModal = true;
 
 const pantalla3 = new Pantalla(
-    "VC-04",
-    "Recuperar contraseña",
+    "id-pantalla-04",
     "recuperarContrasena",
+    "Recuperar contraseña",
+    "VC-04",
     new Visual(750, 500),
 );
 
@@ -87,9 +90,10 @@ const visual = new Visual(250, 180);
 
 // Crear una pantalla Croma
 const pantalla = new Pantalla(
-    "VC-01",
-    "Inicio de sesión",
+    "id-pantalla-01",
     "inicioSesion",
+    "Inicio de sesión",
+    "VC-01",
     visual,
 );
 
@@ -99,7 +103,12 @@ console.dir(pantalla, { depth: null });
 modeloInteraccion.interactionFlowModelElements.push(pantalla);
 const xmlCroma = serializarIFMLModel(modelo);
 console.log(xmlCroma);
-match(xmlCroma, /<Pantalla\b/);
+match(xmlCroma, /<Pantalla id="id-pantalla-01" name="inicioSesion" nombreNegocio="Inicio de sesión" codigo="VC-01"/);
+const xmlAnterior = xmlCroma.replace(
+    'name="inicioSesion" nombreNegocio="Inicio de sesión"',
+    'name="Inicio de sesión" nombreTecnico="inicioSesion"',
+);
+deepStrictEqual(deserializarIFMLModel(xmlAnterior), modelo);
 deepStrictEqual(deserializarIFMLModel(xmlCroma), modelo);
 
 pantalla.visual = new Visual(-12.5, 0);
@@ -124,15 +133,13 @@ console.dir(nodoPantalla, { depth: null });
 // --------------------------
 // Crear los párrafos
 const parrafo1 = new Parrafo(
-    "P-01",
-    "Bienvenida",
+    "id-parrafo-01",
     "mensajeBienvenida",
     "Bienvenido al sistema de bibliotecas.",
 );
 
 const parrafo2 = new Parrafo(
-    "P-02",
-    "Instrucciones",
+    "id-parrafo-02",
     "instrucciones",
     "Ingresa tus credenciales para continuar.",
 );
@@ -144,6 +151,11 @@ console.dir(pantalla, { depth: null });
 
 // Serializar el modelo con párrafos
 const xmlConParrafos = serializarIFMLModel(modelo);
+match(xmlConParrafos, /<Parrafo id="id-parrafo-01" name="mensajeBienvenida">Bienvenido al sistema de bibliotecas\.<\/Parrafo>/);
+
+throws(() => deserializarIFMLModel(
+    xmlConParrafos.replace("id-parrafo-01", "id-pantalla-01"),
+), /repetido/);
 
 console.log("XML con párrafos:");
 console.log(xmlConParrafos);
