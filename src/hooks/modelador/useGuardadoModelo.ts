@@ -8,7 +8,13 @@ import { serializarIFMLModel } from "@/modelador/xml/serializadores/serializarIF
 
 // Coordina las ediciones del lienzo, el guardado manual y los avisos del encabezado.
 export function useGuardadoModelo(idProyecto: string, modelo: RefObject<IFMLModel>) {
-    const setProyecto = useContext(ProyectoAbiertoContexto)?.setProyectoAbierto;
+    const contexto = useContext(ProyectoAbiertoContexto);
+
+    const setProyecto = contexto?.setProyectoAbierto;
+
+    const errorGuardado =
+        contexto?.proyectoAbierto?.id === idProyecto &&
+        contexto.proyectoAbierto.estadoGuardado === "error";
 
     // Al abrir el proyecto, ambas versiones representan el XML recibido del servidor.
     // Estos contadores son locales y permiten detectar cambios sin serializar cada edición.
@@ -110,5 +116,9 @@ export function useGuardadoModelo(idProyecto: string, modelo: RefObject<IFMLMode
         };
     }, [idProyecto, manejarGuardado, setProyecto]);
 
-    return { modificarModelo, manejarGuardado };
+    return {
+        modificarModelo,
+        manejarGuardado,
+        errorGuardado,
+    };
 }

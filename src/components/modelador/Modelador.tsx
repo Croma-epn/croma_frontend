@@ -19,6 +19,9 @@ import { modeloANodos } from "@/modelador/adaptadores/reactflow/modeloANodos";
 import { useGuardadoModelo } from "@/hooks/modelador/useGuardadoModelo";
 import type { IFMLModel } from "@/modelador/metamodelo/core/IFMLModel";
 
+import { DialogoErrorGuardado } from "./guardado/DialogoErrorGuardado";
+import { useRouter } from "next/navigation";
+
 interface ModeladorProps {
     idProyecto: string;
     xmlInicial: string;
@@ -28,6 +31,8 @@ export const Modelador = ({
     idProyecto,
     xmlInicial,
 }: ModeladorProps) => {
+
+    const router = useRouter();
 
     const actualizarPantallas: OnNodesChange<NodoPantalla> = (cambios) => {
         setPantallas((actuales) => cambios.applyTo(actuales));
@@ -43,7 +48,11 @@ export const Modelador = ({
 
     const modeloActual = useRef<IFMLModel>(modeloInicial);
 
-    const { modificarModelo, manejarGuardado } = useGuardadoModelo(idProyecto, modeloActual);
+    const {
+        modificarModelo,
+        manejarGuardado,
+        errorGuardado,
+    } = useGuardadoModelo(idProyecto, modeloActual);
 
     const [pantallas, setPantallas] = useState<NodoPantalla[]>(() =>
         modeloANodos(modeloInicial)
@@ -198,6 +207,12 @@ export const Modelador = ({
                 abierto={propiedadesAbiertas}
                 onAlternar={() => setPropiedadesAbiertas((actual) => !actual)}
                 filas={filasPropiedades}
+            />
+
+            <DialogoErrorGuardado
+                abierto={errorGuardado}
+                onReintentar={() => void manejarGuardado()}
+                onSalirSinGuardar={() => router.replace("/proyectos")}
             />
         </main>
     );
