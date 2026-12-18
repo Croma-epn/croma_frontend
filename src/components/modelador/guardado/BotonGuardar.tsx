@@ -66,10 +66,15 @@ export const BotonGuardar = ({
             <span className="grid justify-items-center">
                 <span className="[grid-area:1_/_1] inline-flex items-center gap-separacion-sm whitespace-nowrap">
                     <Icono
+                        data-testid={
+                            estado === "sin-cambios" || estado === "con-cambios"
+                                ? "icono-guardar"
+                                : `icono-${estado}`
+                        }
                         aria-hidden="true"
                         className={`size-icono-sm ${guardando
-                                ? "[animation:spin_var(--croma-duracion-giro)_linear_infinite]"
-                                : ""
+                            ? "[animation:spin_var(--croma-duracion-giro)_linear_infinite]"
+                            : ""
                             }`}
                     />
                     {texto}
