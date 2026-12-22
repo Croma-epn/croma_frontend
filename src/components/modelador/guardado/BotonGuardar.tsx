@@ -31,7 +31,7 @@ const configuracionGuardado = {
     guardando: {
         texto: "Guardando…",
         icono: LuLoaderCircle,
-        clase: "boton-primario",
+        clase: "boton-secundario",
     },
     guardado: {
         texto: "Ya todo está guardado",
