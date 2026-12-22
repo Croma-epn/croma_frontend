@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./proyecto";
 
 test("CA01 - Muestra la paleta de controles al cargar el lienzo", async ({ page }) => {
     const herramientas = page.getByRole("complementary", {

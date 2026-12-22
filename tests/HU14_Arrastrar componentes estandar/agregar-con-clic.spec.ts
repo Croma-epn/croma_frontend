@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./proyecto";
 import { prepararFormulario } from "./preparar-lienzo";
 
 test("CA02 - Agrega Botón y Párrafo por clic a la pantalla seleccionada", async ({ page }) => {

@@ -1,4 +1,5 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, type Locator } from "@playwright/test";
+import { test } from "./proyecto";
 import { prepararFormulario, pulsarHerramienta } from "./preparar-lienzo";
 
 async function verificarNombreYTexto(

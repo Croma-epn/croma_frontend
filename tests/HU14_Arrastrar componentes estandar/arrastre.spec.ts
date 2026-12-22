@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
+import { test } from "./proyecto";
 import { prepararFormulario } from "./preparar-lienzo";
 
 async function mantenerControlSobreDestino(page: Page, fuente: Locator, destino: Locator) {
