@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import type { RespuestaListarProyectos } from '../../src/interfaces/proyecto/proyecto';
 
 test.beforeEach(async ({ page }) => {
@@ -33,8 +33,8 @@ test.beforeEach(async ({ page }) => {
     ).toBeVisible();
 });
 
-test('CA01 - Muestra los proyectos con su portada o iniciales en el tablero por defecto', async ({ page }) => {
-    // Dado que el estudiante inició sesión, cuando vuelve a cargar «Mis proyectos».
+// Otras pruebas pueden crear proyectos en la misma cuenta entre recargas.
+async function recargarListado(page: Page): Promise<RespuestaListarProyectos> {
     const [respuesta] = await Promise.all([
         page.waitForResponse((respuesta) =>
             new URL(respuesta.url()).pathname === '/proyectos/' &&
@@ -46,7 +46,12 @@ test('CA01 - Muestra los proyectos con su portada o iniciales en el tablero por 
 
     expect(respuesta.status(), 'La API debe devolver el listado de proyectos').toBe(200);
 
-    const listado: RespuestaListarProyectos = await respuesta.json();
+    return respuesta.json();
+}
+
+test('CA01 - Muestra los proyectos con su portada o iniciales en el tablero por defecto', async ({ page }) => {
+    // Dado que el estudiante inició sesión, cuando vuelve a cargar "Mis proyectos".
+    const listado = await recargarListado(page);
 
     expect(
         listado.proyectos.length,
@@ -146,23 +151,23 @@ test('CA02 - Cambia la vista y conserva la selección al recargar', async ({ pag
     await expect(proyectos).toHaveCount(total);
 
     // Y al volver a cargar la página, se mantiene la lista.
-    await page.reload();
+    const { total: totalLista } = await recargarListado(page);
     await expect(botonLista).toHaveAttribute('aria-pressed', 'true');
     await expect(contenedor).toHaveCSS('display', 'flex');
     await expect(contenedor).toHaveCSS('flex-direction', 'column');
-    await expect(proyectos).toHaveCount(total);
+    await expect(proyectos).toHaveCount(totalLista);
 
     // Cuando pulsa "Vista de tablero", los proyectos vuelven a la cuadrícula.
     await botonTablero.click();
     await expect(botonTablero).toHaveAttribute('aria-pressed', 'true');
     await expect(contenedor).toHaveCSS('display', 'grid');
-    await expect(proyectos).toHaveCount(total);
+    await expect(proyectos).toHaveCount(totalLista);
 
     // Y al volver a cargar la página, se mantiene el tablero.
-    await page.reload();
+    const { total: totalTablero } = await recargarListado(page);
     await expect(botonTablero).toHaveAttribute('aria-pressed', 'true');
     await expect(contenedor).toHaveCSS('display', 'grid');
-    await expect(proyectos).toHaveCount(total);
+    await expect(proyectos).toHaveCount(totalTablero);
 });
 
 test('CA05 - Abre el lienzo de un proyecto desde el tablero', async ({ page }) => {

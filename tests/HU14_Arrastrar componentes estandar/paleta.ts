@@ -1,9 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { prepararLienzo } from "./preparar-lienzo";
-
-test.beforeEach(async ({ page }) => {
-    await prepararLienzo(page);
-});
 
 test("CA01 - Muestra la paleta de controles al cargar el lienzo", async ({ page }) => {
     const herramientas = page.getByRole("complementary", {
@@ -20,7 +15,7 @@ test("CA01 - Muestra la paleta de controles al cargar el lienzo", async ({ page 
         { nombre: "Campo de texto", descripcion: "Para escribir un dato" },
         { nombre: "Campo de selección", descripcion: "Desplegable, opciones o casillas" },
         { nombre: "Botón", descripcion: "Botón o enlace: dispara una acción" },
-        { nombre: "Contenido", descripcion: "Título, párrafo, etiqueta, imagen o dato" },
+        { nombre: "Párrafo", descripcion: "Texto que se muestra en la pantalla" },
     ];
 
     for (const { nombre, descripcion } of controles) {

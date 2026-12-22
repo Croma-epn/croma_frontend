@@ -1,9 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { prepararFormulario, prepararLienzo, pulsarHerramienta } from "./preparar-lienzo";
-
-test.beforeEach(async ({ page }) => {
-    await prepararLienzo(page);
-});
+import { prepararFormulario, pulsarHerramienta } from "./preparar-lienzo";
 
 async function verificarNombreYTexto(
     propiedades: Locator,
@@ -53,7 +49,7 @@ test("CA09a - Asigna nombres y textos por defecto a campos y formularios", async
     await verificarNombreYTexto(propiedades, "frm2", "Formulario 2");
 });
 
-test("CA09b - Numera botones y contenido por tipo dentro de cada pantalla", async ({ page }) => {
+test("CA09b - Numera botones por pantalla y párrafos por proyecto", async ({ page }) => {
     // Dado que el estudiante tiene una pantalla seleccionada.
     const herramientas = page.getByRole("complementary", {
         name: "Herramientas",
@@ -65,28 +61,32 @@ test("CA09b - Numera botones y contenido por tipo dentro de cada pantalla", asyn
     });
     await pulsarHerramienta(herramientas, "Pantalla");
 
-    // Cuando agrega botones y contenido intercalados.
+    // Cuando agrega botones y párrafos intercalados.
     // Entonces cada tipo conserva su numeración y su texto visible.
     await pulsarHerramienta(herramientas, "Botón");
     await verificarNombreYTexto(propiedades, "btn1", "Botón");
 
-    await pulsarHerramienta(herramientas, "Contenido");
-    await verificarNombreYTexto(propiedades, "cnt1", "Contenido");
+    await pulsarHerramienta(herramientas, "Párrafo");
+    await verificarNombreYTexto(propiedades, "p1", "Párrafo");
 
     await pulsarHerramienta(herramientas, "Botón");
     await verificarNombreYTexto(propiedades, "btn2", "Botón");
 
-    await pulsarHerramienta(herramientas, "Contenido");
-    await verificarNombreYTexto(propiedades, "cnt2", "Contenido");
+    await pulsarHerramienta(herramientas, "Párrafo");
+    await verificarNombreYTexto(propiedades, "p2", "Párrafo");
 
     // Cuando agrega un botón en otra pantalla.
     await pulsarHerramienta(herramientas, "Pantalla");
     await pulsarHerramienta(herramientas, "Botón");
 
-    // Entonces el primer número libre de esa pantalla vuelve a ser 1.
+    // Entonces la numeración de botones vuelve a empezar en la segunda pantalla.
     const lienzo = page.getByRole("region", { name: "Lienzo de modelado", exact: true });
     await expect(lienzo.locator(".react-flow__node.selected")).toContainText("VC-02");
     await verificarNombreYTexto(propiedades, "btn1", "Botón");
+
+    // Y la numeración de párrafos continúa en todo el proyecto.
+    await pulsarHerramienta(herramientas, "Párrafo");
+    await verificarNombreYTexto(propiedades, "p3", "Párrafo");
 });
 
 test("CA10 - Mantiene el orden de los controles y aumenta el alto de la pantalla", async ({ page }) => {
@@ -109,30 +109,30 @@ test("CA10 - Mantiene el orden de los controles y aumenta el alto de la pantalla
         (elemento) => elemento.getBoundingClientRect().height,
     );
 
-    // Cuando agrega un botón, un campo de texto y contenido, en ese orden.
+    // Cuando agrega un botón, un campo de texto y un párrafo, en ese orden.
     await pulsarHerramienta(herramientas, "Botón");
     await pulsarHerramienta(herramientas, "Campo de texto");
-    await pulsarHerramienta(herramientas, "Contenido");
+    await pulsarHerramienta(herramientas, "Párrafo");
 
     // Entonces la pantalla muestra las tres filas en el orden de inserción.
     const filas = pantalla.locator(":scope > ul > li");
     await expect(filas).toHaveCount(3);
     await expect(filas.nth(0)).toContainText("Botón · navega");
     await expect(filas.nth(1)).toContainText("Formulario 1");
-    await expect(filas.nth(2)).toContainText("Contenido");
+    await expect(filas.nth(2)).toContainText("Párrafo");
 
     // Y las filas quedan una debajo de otra, dentro de una pantalla más alta.
     await expect.poll(() => pantalla.evaluate((elemento, altoOriginal) => {
         const tarjeta = elemento.getBoundingClientRect();
-        const [boton, formulario, contenido] = Array.from(
+        const [boton, formulario, parrafo] = Array.from(
             elemento.querySelectorAll(":scope > ul > li"),
             (fila) => fila.getBoundingClientRect(),
         );
 
         return {
             aumentoDeAlto: tarjeta.height > altoOriginal,
-            ordenVertical: boton.bottom <= formulario.top && formulario.bottom <= contenido.top,
-            ultimaFilaDentro: contenido.bottom <= tarjeta.bottom,
+            ordenVertical: boton.bottom <= formulario.top && formulario.bottom <= parrafo.top,
+            ultimaFilaDentro: parrafo.bottom <= tarjeta.bottom,
         };
     }, altoInicial)).toEqual({
         aumentoDeAlto: true,
