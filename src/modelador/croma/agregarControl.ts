@@ -25,20 +25,6 @@ function primerNumeroLibre(nombres: Set<string>, prefijo: string) {
     return numero;
 }
 
-function crearParrafo(modelo: IFMLModel): Parrafo {
-    const interaccion = modelo.interactionFlowModel;
-    const nombres = new Set<string>();
-    for (const elemento of interaccion.interactionFlowModelElements) {
-        if (!(elemento instanceof Pantalla)) continue;
-        for (const hijo of elemento.viewElements) {
-            if (hijo instanceof Parrafo) nombres.add(hijo.name.toLowerCase());
-        }
-    }
-
-    const numero = primerNumeroLibre(nombres, prefijos.parrafo.toLowerCase());
-    return new Parrafo(`id-${crypto.randomUUID()}`, `${prefijos.parrafo}${numero}`);
-}
-
 function siguienteOrden(elementos: InteractionFlowElement[]) {
     let ultimo = elementos.length;
     for (const elemento of elementos) {
@@ -68,14 +54,9 @@ export function agregarControl(
     if (formularioId !== undefined && !formulario) {
         return { ok: false, motivo: "formulario-inexistente" } as const;
     }
-    if (tipo === "parrafo") {
-        if (formulario) return { ok: false, motivo: "parrafo-en-formulario" } as const;
-        const control = crearParrafo(modelo);
-        pantalla.viewElements.push(control);
-        return { ok: true, pantalla, control, formulario, formularioNuevo: false } as const;
-    }
 
     const elementosPantalla = [...pantalla.viewElements, ...pantalla.viewElementEvents];
+
     const nombres = new Set(elementosPantalla.flatMap<InteractionFlowElement>((elemento) =>
         elemento instanceof ViewComponent
             ? [elemento, ...elemento.viewComponentParts, ...elemento.viewElementEvents]
@@ -84,6 +65,24 @@ export function agregarControl(
     const prefijo = prefijos[tipo];
     const nombre = `${prefijo}${primerNumeroLibre(nombres, prefijo)}`;
     const id = `id-${crypto.randomUUID()}`;
+
+    if (tipo === "parrafo") {
+        if (formulario) {
+            return { ok: false, motivo: "parrafo-en-formulario" } as const;
+        }
+
+        const control = new Parrafo(id, nombre);
+
+        pantalla.viewElements.push(control);
+
+        return {
+            ok: true,
+            pantalla,
+            control,
+            formulario,
+            formularioNuevo: false,
+        } as const;
+    }
 
     if (tipo === "boton") {
         const orden = siguienteOrden(formulario

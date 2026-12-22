@@ -50,7 +50,7 @@ test("CA09a - Asigna nombres y textos por defecto a campos y formularios", async
     await verificarNombreYTexto(propiedades, "frm2", "Formulario 2");
 });
 
-test("CA09b - Numera botones por pantalla y párrafos por proyecto", async ({ page }) => {
+test("CA09b - Numera botones y párrafos por tipo dentro de cada pantalla", async ({ page }) => {
     // Dado que el estudiante tiene una pantalla seleccionada.
     const herramientas = page.getByRole("complementary", {
         name: "Herramientas",
@@ -85,9 +85,9 @@ test("CA09b - Numera botones por pantalla y párrafos por proyecto", async ({ pa
     await expect(lienzo.locator(".react-flow__node.selected")).toContainText("VC-02");
     await verificarNombreYTexto(propiedades, "btn1", "Botón");
 
-    // Y la numeración de párrafos continúa en todo el proyecto.
+    // Y la numeración de párrafos vuelve a empezar en la segunda pantalla.
     await pulsarHerramienta(herramientas, "Párrafo");
-    await verificarNombreYTexto(propiedades, "p3", "Párrafo");
+    await verificarNombreYTexto(propiedades, "p1", "Párrafo");
 });
 
 test("CA10 - Mantiene el orden de los controles y aumenta el alto de la pantalla", async ({ page }) => {
