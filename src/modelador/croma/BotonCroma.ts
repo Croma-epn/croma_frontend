@@ -1,13 +1,12 @@
-import { ViewElementEvent } from "../ifml/ViewElementEvent";
-import type { PantallaCroma } from "./PantallaCroma";
+import { ViewElementEvent } from "../metamodelo/core/ViewElementEvent";
 
 export class BotonCroma extends ViewElementEvent {
     constructor(
         id: string,
         name: string,
-        pantalla: PantallaCroma,
+        public readonly orden: number,
         public readonly textoVisible = "Botón",
     ) {
-        super(id, name, pantalla);
+        super(id, name);
     }
 }

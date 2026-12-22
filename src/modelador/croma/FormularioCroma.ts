@@ -1,14 +1,12 @@
-import { Form } from "../ifml/Form";
-import type { PantallaCroma } from "./PantallaCroma";
+import { Form } from "../metamodelo/extensions/Form";
 
 export class FormularioCroma extends Form {
     constructor(
         id: string,
         name: string,
-        pantalla: PantallaCroma,
+        public readonly orden: number,
         public readonly textoVisible: string,
     ) {
         super(id, name);
-        this.viewContainer = pantalla;
     }
 }

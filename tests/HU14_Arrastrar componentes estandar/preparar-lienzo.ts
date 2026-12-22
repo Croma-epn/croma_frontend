@@ -2,12 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 
 const urlFrontend = "http://localhost:3000";
 
-const proyectoSimulado = {
-    id: 900001,
-    nombre: "Proyecto de prueba HU14",
-};
-
-export async function prepararLienzo(page: Page) {
+export async function iniciarSesion(page: Page) {
     const correo = process.env.CROMA_TEST_CORREO;
     const contrasena = process.env.CROMA_TEST_CONTRASENA;
 
@@ -22,32 +17,7 @@ export async function prepararLienzo(page: Page) {
     await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
     await page.waitForURL(`${urlFrontend}/proyectos`);
 
-    // Simulamos únicamente el detalle del proyecto que abre el lienzo.
-    const headers = {
-        "access-control-allow-origin": urlFrontend,
-        "access-control-allow-credentials": "true",
-        "access-control-allow-methods": "GET, OPTIONS",
-        "access-control-allow-headers": "Authorization, Accept",
-    };
-
-    await page.route(`**/proyectos/${proyectoSimulado.id}/`, async (route) => {
-        if (route.request().method() === "OPTIONS") {
-            await route.fulfill({ status: 204, headers });
-            return;
-        }
-
-        await route.fulfill({
-            status: 200,
-            headers,
-            json: proyectoSimulado,
-        });
-    });
-
-    await page.goto(`${urlFrontend}/proyecto/${proyectoSimulado.id}`);
-
-    await expect(
-        page.getByRole("region", { name: "Lienzo de modelado", exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Mis proyectos", exact: true })).toBeVisible();
 }
 
 export function pulsarHerramienta(herramientas: Locator, nombre: string) {

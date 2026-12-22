@@ -1,9 +1,6 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
-import { prepararFormulario, prepararLienzo } from "./preparar-lienzo";
-
-test.beforeEach(async ({ page }) => {
-    await prepararLienzo(page);
-});
+import { expect, type Locator, type Page } from "@playwright/test";
+import { test } from "./proyecto";
+import { prepararFormulario } from "./preparar-lienzo";
 
 async function mantenerControlSobreDestino(page: Page, fuente: Locator, destino: Locator) {
     await fuente.scrollIntoViewIfNeeded();
@@ -39,7 +36,7 @@ test("CA03 - Resalta la pantalla y agrega el control al soltarlo", async ({ page
     const pantalla = lienzo.locator("[data-pantalla-id]");
     await expect(pantalla).toBeVisible();
 
-    await herramientas.getByRole("button", { name: "Contenido", exact: true }).click();
+    await herramientas.getByRole("button", { name: "Párrafo", exact: true }).click();
 
     const filas = pantalla.locator("ul > li");
     await expect(filas).toHaveCount(1);
@@ -63,7 +60,7 @@ test("CA03 - Resalta la pantalla y agrega el control al soltarlo", async ({ page
 
     // Al soltarlo, se agrega al final y queda seleccionado.
     await expect(filas).toHaveCount(2);
-    await expect(filas.first()).toContainText("Contenido");
+    await expect(filas.first()).toContainText("Párrafo");
 
     const filaNueva = filas.last().getByRole("button");
     await expect(filaNueva).toContainText("Botón · navega");
@@ -195,7 +192,7 @@ async function registrarEfectoDeArrastre(destino: Locator) {
     });
 }
 
-test("CA13 - Rechaza Contenido al soltarlo sobre un formulario", async ({ page }) => {
+test("CA13 - Rechaza Párrafo al soltarlo sobre un formulario", async ({ page }) => {
     // Dado que el estudiante tiene una pantalla con un formulario y un campo.
     const { herramientas, formulario, filasPantalla, filasFormulario } =
         await prepararFormulario(page);
@@ -207,9 +204,9 @@ test("CA13 - Rechaza Contenido al soltarlo sobre un formulario", async ({ page }
 
     await registrarEfectoDeArrastre(formulario);
 
-    // Cuando arrastra "Contenido" sobre el formulario.
+    // Cuando arrastra "Párrafo" sobre el formulario.
     const fuente = herramientas.getByRole("button", {
-        name: "Contenido",
+        name: "Párrafo",
         exact: true,
     });
     await mantenerControlSobreDestino(page, fuente, titulo);
@@ -224,7 +221,7 @@ test("CA13 - Rechaza Contenido al soltarlo sobre un formulario", async ({ page }
 
     // Y al soltar aparece el aviso sin agregar ningún control.
     await expect(
-        page.getByText("«Contenido» va directo en la pantalla.", { exact: true }),
+        page.getByText("Coloca el párrafo directamente en la pantalla.", { exact: true }),
     ).toBeVisible();
     await expect(filasPantalla).toHaveCount(1);
     await expect(filasFormulario).toHaveCount(1);

@@ -1,4 +1,4 @@
-import { ViewContainer } from "./ViewContainer";
+import { ViewContainer } from "../core/ViewContainer";
 
 export class Window extends ViewContainer {
     public isModal = false;

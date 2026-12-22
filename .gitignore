@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Ruta temporal del proyecto compartido por las pruebas HU14
+/test-results/.hu14-proyecto

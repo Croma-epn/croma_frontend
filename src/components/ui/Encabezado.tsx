@@ -18,6 +18,8 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { InformacionGuardado } from "../modelador/guardado/InformacionGuardado";
+import { BotonGuardar } from "../modelador/guardado/BotonGuardar";
 
 interface EncabezadoProps {
     onSolicitarCierreSesion?: () => void;
@@ -30,9 +32,12 @@ export const Encabezado = ({ onSolicitarCierreSesion }: EncabezadoProps) => {
     const router = useRouter();
     const ruta = usePathname();
     const proyectoAbierto = useContext(ProyectoAbiertoContexto)?.proyectoAbierto;
-    const tituloProyecto = proyectoAbierto && ruta === `/proyecto/${proyectoAbierto.id}`
-        ? proyectoAbierto.nombre
-        : "";
+    const proyectoEnLienzo =
+        proyectoAbierto && ruta === `/proyecto/${proyectoAbierto.id}`
+            ? proyectoAbierto
+            : null;
+
+    const tituloProyecto = proyectoEnLienzo?.nombre ?? "";
     // Determina el título del contexto según la ruta actual
     const tituloContexto = ruta === "/proyectos"
         ? "Mis proyectos"
@@ -81,7 +86,7 @@ export const Encabezado = ({ onSolicitarCierreSesion }: EncabezadoProps) => {
                     className="group flex shrink-0 items-center gap-separacion-sm rounded-control py-relleno-xs pr-relleno-xs pl-0 text-texto focus-visible:[outline:var(--croma-foco-ancho)_solid_var(--croma-color-foco)] focus-visible:[outline-offset:var(--croma-foco-separacion)]"
                 >
                     <span className="relative grid size-caja-xs place-items-center overflow-hidden rounded-sm shadow-boton [transition:transform_var(--croma-duracion-normal)] group-hover:[transform:scale(var(--croma-escala-hover))]">
-                        <Image src="/icon.png" alt="" fill className="object-cover [border-radius:inherit]" />
+                        <Image src="/icon.png" alt="" fill sizes="auto" className="object-cover [border-radius:inherit]" />
                     </span>
                     <span className="estilo-titulo-md tracking-subtitulo max-celular-sm:hidden">
                         Croma
@@ -99,6 +104,21 @@ export const Encabezado = ({ onSolicitarCierreSesion }: EncabezadoProps) => {
                     </div>
                 )}
             </div>
+
+            {proyectoEnLienzo && (
+                <div className="ml-auto flex min-w-0 items-center gap-separacion-md">
+                    <InformacionGuardado
+                        ultimoGuardado={proyectoEnLienzo.actualizado_en}
+                    />
+
+                    {proyectoEnLienzo.onGuardar && (
+                        <BotonGuardar
+                            estado={proyectoEnLienzo.estadoGuardado}
+                            onGuardar={proyectoEnLienzo.onGuardar}
+                        />
+                    )}
+                </div>
+            )}
 
             <DropdownMenu>
                 <DropdownMenuTrigger
