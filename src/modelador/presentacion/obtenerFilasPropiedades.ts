@@ -6,7 +6,7 @@ const nombresIfml = {
     formulario: "Form",
     texto: "SimpleField (del Form)",
     seleccion: "SelectionField (del Form)",
-    contenido: "ViewComponent",
+    parrafo: "ViewComponent",
     boton: "ViewElementEvent (de la pantalla)",
     envio: "OnSubmitEvent (del Form)",
 } satisfies Record<ElementoEnLienzo["tipo"], string>;
@@ -33,6 +33,15 @@ export function obtenerFilasPropiedades(pantalla: NodoPantalla | undefined) {
         const herramienta = tipo === "formulario"
             ? { icono: ClipboardList, nombre: "Formulario" }
             : herramientasControl[tipo === "envio" ? "boton" : tipo];
+
+        if (elemento.tipo === "parrafo") {
+            return [
+                { icono: herramienta.icono, etiqueta: "Tipo", valor: herramienta.nombre },
+                { icono: Layers, etiqueta: "Elemento IFML", valor: nombresIfml.parrafo },
+                { icono: Type, etiqueta: "Texto visible", valor: elemento.texto },
+                { icono: Code, etiqueta: "Nombre técnico", valor: elemento.nombreTecnico },
+            ];
+        }
 
         return [
             { icono: herramienta.icono, etiqueta: "Tipo", valor: herramienta.nombre },

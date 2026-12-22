@@ -1,7 +1,12 @@
 import { api } from "@/lib/api";
 
 export type ResultadoObtenerProyecto =
-    | { estado: "encontrado"; nombre: string }
+    | {
+        estado: "encontrado";
+        nombre: string;
+        xml: string;
+        actualizado_en: string;
+    }
     | { estado: "no-encontrado" | "error" };
 
 export async function obtenerProyecto(
@@ -23,12 +28,21 @@ export async function obtenerProyecto(
         if (
             typeof datos !== "object" || datos === null ||
             !("nombre" in datos) || typeof datos.nombre !== "string" ||
-            !datos.nombre.trim()
+            !datos.nombre.trim() ||
+            !("xml" in datos) || typeof datos.xml !== "string" ||
+            !datos.xml.trim() ||
+            !("actualizado_en" in datos) || typeof datos.actualizado_en !== "string" ||
+            !datos.actualizado_en.trim()
         ) {
             return { estado: "error" };
         }
 
-        return { estado: "encontrado", nombre: datos.nombre };
+        return {
+            estado: "encontrado",
+            nombre: datos.nombre,
+            xml: datos.xml,
+            actualizado_en: datos.actualizado_en,
+        };
     } catch {
         return { estado: "error" };
     }

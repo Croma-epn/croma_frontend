@@ -20,7 +20,7 @@ export const PanelInicio = () => {
         <aside className="relative flex flex-col justify-start overflow-hidden bg-oscuro-fondo [padding:var(--croma-relleno-4xl)_clamp(var(--croma-relleno-2xl),var(--croma-relleno-acceso-fluido),var(--croma-relleno-8xl))] text-texto-invertido before:pointer-events-none before:absolute before:right-(--croma-decoracion-desfase-lg-x) before:bottom-(--croma-decoracion-desfase-lg-y) before:h-(--croma-decoracion-circulo-lg) before:w-(--croma-decoracion-circulo-lg) before:rounded-full before:border before:border-blanco-suave before:shadow-halo-amplio before:content-[''] after:pointer-events-none after:absolute after:top-(--croma-decoracion-circulo-md-y) after:right-(--croma-decoracion-circulo-md-x) after:h-(--croma-decoracion-circulo-md) after:w-(--croma-decoracion-circulo-md) after:rounded-full after:border after:border-blanco-suave after:shadow-halo after:content-[''] max-celular:hidden">
             <div className="flex items-center gap-separacion-md">
                 <span aria-hidden="true" className="relative grid size-caja-md place-items-center overflow-hidden rounded-tarjeta bg-superficie shadow-boton">
-                    <Image src="/icon.png" alt="" fill className="object-cover [border-radius:inherit]" />
+                    <Image src="/icon.png" alt="" fill sizes="auto" className="object-cover [border-radius:inherit]" />
                 </span>
                 <div>
                     <p className="estilo-titulo-lg tracking-subtitulo">Croma</p>

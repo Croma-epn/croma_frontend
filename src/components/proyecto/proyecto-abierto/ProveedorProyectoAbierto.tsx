@@ -1,10 +1,14 @@
 "use client";
 
 import { createContext, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import type { EstadoGuardado } from "@/components/modelador/guardado/BotonGuardar";
 
 interface ProyectoAbierto {
     id: string;
     nombre: string;
+    actualizado_en: string;
+    estadoGuardado: EstadoGuardado;
+    onGuardar?: () => void;
 }
 
 export const ProyectoAbiertoContexto = createContext<{

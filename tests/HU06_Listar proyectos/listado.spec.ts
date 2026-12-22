@@ -68,8 +68,11 @@ test('CA01 - Muestra los proyectos con su portada o iniciales en el tablero por 
 
     const formatoFecha = new Intl.DateTimeFormat('es-EC', {
         day: '2-digit',
-        month: 'short',
+        month: '2-digit',
         year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
         timeZone: 'America/Guayaquil',
     });
 
@@ -113,6 +116,9 @@ test('CA01 - Muestra los proyectos con su portada o iniciales en el tablero por 
 
         await expect(tarjeta.getByText(descripcion, { exact: true })).toBeVisible();
         await expect(tarjeta.locator('time')).toHaveText(fecha);
+        await expect(
+            tarjeta.locator('span').filter({ has: page.locator('time') }),
+        ).toHaveText(`Último guardado: ${fecha}`);
         await expect(
             tarjeta.getByText(`${proyecto.num_pantallas} ${pantallas}`, { exact: true }),
         ).toBeVisible();

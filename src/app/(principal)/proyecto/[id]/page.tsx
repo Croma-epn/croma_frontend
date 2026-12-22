@@ -25,7 +25,12 @@ function LienzoProyecto({ id }: { id: string }) {
 
             setResultado(detalle);
             if (detalle.estado === "encontrado") {
-                setProyectoAbierto?.({ id, nombre: detalle.nombre });
+                setProyectoAbierto?.({
+                    id,
+                    nombre: detalle.nombre,
+                    actualizado_en: detalle.actualizado_en,
+                    estadoGuardado: "sin-cambios",
+                });
             }
         });
 
@@ -35,7 +40,14 @@ function LienzoProyecto({ id }: { id: string }) {
         };
     }, [id, setProyectoAbierto]);
 
-    if (resultado?.estado === "encontrado") return <Modelador nombreProyecto={resultado.nombre} />;
+    if (resultado?.estado === "encontrado") {
+        return (
+            <Modelador
+                idProyecto={id}
+                xmlInicial={resultado.xml}
+            />
+        );
+    }
 
     return (
         <main className="flex flex-col items-start gap-separacion-lg p-relleno-4xl">

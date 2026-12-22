@@ -1,6 +1,8 @@
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
-test.beforeEach(async ({ page }) => {
+let rutaProyecto: string;
+
+async function iniciarSesion(page: Page) {
     const correo = process.env.CROMA_TEST_CORREO;
     const contrasena = process.env.CROMA_TEST_CONTRASENA;
 
@@ -12,11 +14,32 @@ test.beforeEach(async ({ page }) => {
     await page.getByLabel('Correo electrónico', { exact: true }).fill(correo);
     await page.getByLabel('Contraseña', { exact: true }).fill(contrasena);
     await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Mis proyectos', exact: true })).toBeVisible();
+}
 
-    await page.getByRole('link', { name: 'Crear proyecto', exact: true }).click();
-    await page.getByRole('textbox', { name: 'Nombre del proyecto', exact: true })
-        .fill(`Proyecto HU10 ${Date.now()}`);
-    await page.getByRole('button', { name: 'Crear proyecto', exact: true }).click();
+// Solo modifica el lienzo en memoria. Compartimos la ruta del proyecto vacío.
+test.beforeAll(async ({ browser }) => {
+    const page = await browser.newPage();
+    try {
+        await iniciarSesion(page);
+        await page.getByRole('link', { name: 'Crear proyecto', exact: true }).click();
+        await page.getByRole('textbox', { name: 'Nombre del proyecto', exact: true })
+            .fill(`Proyecto HU10 ${Date.now()}`);
+        await page.getByRole('button', { name: 'Crear proyecto', exact: true }).click();
+        await expect(page).toHaveURL(/\/proyecto\/\d+$/);
+        rutaProyecto = new URL(page.url()).pathname;
+    } finally {
+        await page.close();
+    }
+});
+
+test.beforeEach(async ({ page }) => {
+    // Cada caso abre el mismo proyecto desde su propio contexto de navegador.
+    await iniciarSesion(page);
+    await page.locator(`a[href="${rutaProyecto}"]`).click();
+    const lienzo = page.getByRole('region', { name: 'Lienzo de modelado', exact: true });
+    await expect(lienzo).toBeVisible();
+    await expect(lienzo.locator('.react-flow__node')).toHaveCount(0);
 });
 
 test('CA01 - Muestra el estado inicial del lienzo vacío', async ({ page }) => {
@@ -38,7 +61,7 @@ test('CA01 - Muestra el estado inicial del lienzo vacío', async ({ page }) => {
         ),
     ).toBeVisible();
 
-    // Y se muestra el panel «Herramientas» con el botón «Pantalla».
+    // Y se muestra el panel "Herramientas" con el botón "Pantalla".
     const herramientas = page.getByRole('complementary');
     await expect(
         herramientas.getByRole('heading', { name: 'Herramientas', exact: true }),
@@ -47,7 +70,7 @@ test('CA01 - Muestra el estado inicial del lienzo vacío', async ({ page }) => {
         herramientas.getByRole('button', { name: 'Pantalla', exact: true }),
     ).toBeVisible();
 
-    // Y se muestra el texto «Lienzo de modelado» con el contador de elementos en 0.
+    // Y se muestra el texto "Lienzo de modelado" con el contador de elementos en 0.
     await expect(
         lienzo.getByText('Lienzo de modelado · 0 elementos', { exact: true }),
     ).toBeVisible();
@@ -70,7 +93,7 @@ test('CA02 - Agregar una pantalla con clic', async ({ page }) => {
     const lienzo = page.getByRole('region', { name: 'Lienzo de modelado', exact: true });
     const pantalla = lienzo.locator('.react-flow__node.selected');
 
-    // Cuando pulsa «Pantalla» en el panel «Herramientas».
+    // Cuando pulsa "Pantalla" en el panel "Herramientas".
     await page.getByRole('button', { name: 'Pantalla', exact: true }).click();
 
     // Entonces aparece una pantalla seleccionada con su código y nombre.
@@ -101,7 +124,7 @@ test('CA03 - Agregar una pantalla arrastrándola al lienzo', async ({ page }) =>
         y: Math.round(caja.height * 0.5),
     };
 
-    // Cuando arrastra «Pantalla» y la suelta en el punto elegido.
+    // Cuando arrastra "Pantalla" y la suelta en el punto elegido.
     await herramienta.dragTo(lienzo, { targetPosition: destino });
 
     // Entonces el centro de la pantalla seleccionada coincide con el punto de suelta.

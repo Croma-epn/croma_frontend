@@ -4,21 +4,35 @@ import type { NodoPantalla } from "@/interfaces/modelador/elementos/pantalla";
 import type { OnNodesChange } from "@xyflow/react";
 import { Lienzo } from "./lienzo/Lienzo";
 import { PanelHerramientas } from "./panel-herramientas/PanelHerramientas";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { agregarControl, type TipoControlCroma } from "@/modelador/croma/agregarControl";
 import { proyectarPantalla } from "@/modelador/presentacion/proyectarPantalla";
-import { PantallaCroma } from "@/modelador/croma/PantallaCroma";
-import { ProyectoCroma } from "@/modelador/croma/ProyectoCroma";
-import { VisualCroma } from "@/modelador/croma/VisualCroma";
-import { DomainModel } from "@/modelador/ifml/DomainModel";
-import { IFMLModel } from "@/modelador/ifml/IFMLModel";
-import { InteractionFlowModel } from "@/modelador/ifml/InteractionFlowModel";
 import { toast } from "../ui/toast";
 import { tokenNumero, tokenPx } from "@/lib/tokens";
 import { PanelPropiedades } from "./panel-propiedades/PanelPropiedades";
 import { obtenerFilasPropiedades } from "@/modelador/presentacion/obtenerFilasPropiedades";
+import { Pantalla } from "@/modelador/metamodelo/croma/Pantalla";
+import { Visual } from "@/modelador/metamodelo/croma/Visual";
+import { pantallaANodo } from "@/modelador/adaptadores/reactflow/pantallaANodo";
+import { deserializarIFMLModel } from "@/modelador/xml/deserializadores/deserializarIFMLModel";
+import { modeloANodos } from "@/modelador/adaptadores/reactflow/modeloANodos";
+import { useGuardadoModelo } from "@/hooks/modelador/useGuardadoModelo";
+import type { IFMLModel } from "@/modelador/metamodelo/core/IFMLModel";
 
-export const Modelador = ({ nombreProyecto }: { nombreProyecto: string }) => {
+import { DialogoErrorGuardado } from "./guardado/DialogoErrorGuardado";
+import { useRouter } from "next/navigation";
+
+interface ModeladorProps {
+    idProyecto: string;
+    xmlInicial: string;
+}
+
+export const Modelador = ({
+    idProyecto,
+    xmlInicial,
+}: ModeladorProps) => {
+
+    const router = useRouter();
 
     const actualizarPantallas: OnNodesChange<NodoPantalla> = (cambios) => {
         setPantallas((actuales) => cambios.applyTo(actuales));
@@ -28,25 +42,55 @@ export const Modelador = ({ nombreProyecto }: { nombreProyecto: string }) => {
 
     const [propiedadesAbiertas, setPropiedadesAbiertas] = useState(true);
 
-    const [pantallas, setPantallas] = useState<NodoPantalla[]>([]);
+    const [modeloInicial] = useState(() =>
+        deserializarIFMLModel(xmlInicial)
+    );
 
-    const proyectoActual = useRef<ProyectoCroma | null>(null);
+    const modeloActual = useRef<IFMLModel>(modeloInicial);
+
+    const {
+        modificarModelo,
+        manejarGuardado,
+        errorGuardado,
+    } = useGuardadoModelo(idProyecto, modeloActual);
+
+    const [pantallas, setPantallas] = useState<NodoPantalla[]>(() =>
+        modeloANodos(modeloInicial)
+    );
+
+    useEffect(() => {
+        const manejarTeclado = (evento: KeyboardEvent) => {
+            const esGuardar =
+                (evento.ctrlKey || evento.metaKey) &&
+                !evento.shiftKey &&
+                !evento.altKey &&
+                evento.key.toLowerCase() === "s";
+
+            if (!esGuardar) return;
+
+            evento.preventDefault();
+
+            if (evento.repeat) return;
+
+            void manejarGuardado();
+        };
+
+        window.addEventListener("keydown", manejarTeclado);
+
+        return () => {
+            window.removeEventListener("keydown", manejarTeclado);
+        };
+    }, [manejarGuardado]);
+
     const agregarPantalla = (posicion?: NodoPantalla["position"]) => {
-        if (!proyectoActual.current) {
-            proyectoActual.current = new ProyectoCroma(
-                new IFMLModel(
-                    crypto.randomUUID(),
-                    nombreProyecto,
-                    new InteractionFlowModel(crypto.randomUUID(), nombreProyecto),
-                    new DomainModel(crypto.randomUUID()),
-                ),
-            );
-        }
-
-        const proyecto = proyectoActual.current;
-        const modeloInterfaz = proyecto.modelo.interactionFlowModel;
+        const modeloInterfaz = modeloActual.current.interactionFlowModel;
         const indice = modeloInterfaz.interactionFlowModelElements.length;
-        const numero = indice + 1;
+        const codigos = new Set(modeloInterfaz.interactionFlowModelElements
+            .filter((elemento) => elemento instanceof Pantalla)
+            .map((pantalla) => pantalla.codigo));
+        let numero = indice + 1;
+        const codigoPantalla = (n: number) => `VC-${String(n).padStart(2, "0")}`;
+        while (codigos.has(codigoPantalla(numero))) numero++;
         const columnas = tokenNumero("lienzo-columnas");
         // React Flow ubica el nodo por su centro.
         const posicionFinal = posicion ?? {
@@ -54,25 +98,21 @@ export const Modelador = ({ nombreProyecto }: { nombreProyecto: string }) => {
             y: tokenPx("lienzo-origen-y") + Math.floor(indice / columnas) * tokenPx("lienzo-paso-vertical") + tokenPx("nodo-alto-min") / 2,
         };
 
-        const pantalla = new PantallaCroma(
-            crypto.randomUUID(),
+        const pantalla = new Pantalla(
+            `id-${crypto.randomUUID()}`,
             `Pantalla${numero}`,
-            `VC-${String(numero).padStart(2, "0")}`,
             `Nueva pantalla ${numero}`,
+            codigoPantalla(numero),
+            new Visual(posicionFinal.x, posicionFinal.y),
         );
-        pantalla.interactionFlowModel = modeloInterfaz;
-        modeloInterfaz.interactionFlowModelElements.push(pantalla);
-        proyecto.visuales.push(new VisualCroma(pantalla, posicionFinal));
+
+        modificarModelo((modelo) => {
+            modelo.interactionFlowModel.interactionFlowModelElements.push(pantalla);
+            return { ok: true };
+        });
 
         const nuevaPantalla: NodoPantalla = {
-            id: pantalla.id,
-            type: "pantalla",
-            position: posicionFinal,
-            data: {
-                codigo: pantalla.codigo,
-                nombre: pantalla.nombreNegocio,
-                nombreTecnico: pantalla.name,
-            },
+            ...pantallaANodo(pantalla),
             selected: true,
         };
 
@@ -100,12 +140,11 @@ export const Modelador = ({ nombreProyecto }: { nombreProyecto: string }) => {
     };
 
     const agregarControlEnDestino = (tipo: TipoControlCroma, pantallaId: string, formularioId?: string) => {
-        const proyecto = proyectoActual.current;
-        if (!proyecto) return;
-
-        const resultado = agregarControl(proyecto, tipo, pantallaId, formularioId);
+        const resultado = modificarModelo((modelo) =>
+            agregarControl(modelo, tipo, pantallaId, formularioId)
+        );
         if (!resultado.ok) return;
-        const elementos = proyectarPantalla(resultado.pantalla, proyecto.visuales);
+        const elementos = proyectarPantalla(resultado.pantalla);
 
         setPantallas((actuales) => actuales.map((nodo) => nodo.id === pantallaId
             ? {
@@ -136,7 +175,7 @@ export const Modelador = ({ nombreProyecto }: { nombreProyecto: string }) => {
             actual.tipo === "formulario" &&
             (actual.id === elementoId || actual.controles.some((control) => control.id === elementoId)),
         );
-        agregarControlEnDestino(tipo, pantallaSeleccionada.id, tipo === "contenido" ? undefined : formulario?.id);
+        agregarControlEnDestino(tipo, pantallaSeleccionada.id, tipo === "parrafo" ? undefined : formulario?.id);
     };
 
     const pantallaSeleccionada = pantallas.find((nodo) => nodo.selected);
@@ -168,6 +207,12 @@ export const Modelador = ({ nombreProyecto }: { nombreProyecto: string }) => {
                 abierto={propiedadesAbiertas}
                 onAlternar={() => setPropiedadesAbiertas((actual) => !actual)}
                 filas={filasPropiedades}
+            />
+
+            <DialogoErrorGuardado
+                abierto={errorGuardado}
+                onReintentar={() => void manejarGuardado()}
+                onSalirSinGuardar={() => router.replace("/proyectos")}
             />
         </main>
     );

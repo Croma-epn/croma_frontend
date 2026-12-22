@@ -20,7 +20,7 @@ import { toast } from "@/components/ui/toast";
 
 const DestinoArrastreContexto = createContext<string | undefined>(undefined);
 const avisoFueraDePantalla = "Suelta el componente dentro de una pantalla.";
-const avisoContenidoEnFormulario = "«Contenido» va directo en la pantalla.";
+const avisoParrafoEnFormulario = "Coloca el párrafo directamente en la pantalla.";
 
 function obtenerDestinoControl(objetivo: EventTarget, tipo: TipoControlCroma) {
     const elemento = objetivo instanceof Element ? objetivo : null;
@@ -28,8 +28,8 @@ function obtenerDestinoControl(objetivo: EventTarget, tipo: TipoControlCroma) {
     const formularioId = elemento?.closest<HTMLElement>("[data-formulario-id]")?.dataset.formularioId;
 
     if (!pantallaId) return { aviso: avisoFueraDePantalla } as const;
-    if (tipo === "contenido" && formularioId) {
-        return { aviso: avisoContenidoEnFormulario } as const;
+    if (tipo === "parrafo" && formularioId) {
+        return { aviso: avisoParrafoEnFormulario } as const;
     }
     return { pantallaId, formularioId } as const;
 }
