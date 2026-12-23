@@ -9,6 +9,7 @@ import { Visual } from "./metamodelo/croma/Visual";
 
 import { pantallaANodo } from "./adaptadores/reactflow/pantallaANodo";
 import { Parrafo } from "./metamodelo/croma/Parrafo";
+import { agregarControl } from "./croma/agregarControl";
 
 // Crear los submodelos
 const modeloInteraccion = new InteractionFlowModel(
@@ -175,6 +176,21 @@ const xmlConParrafosRecuperado =
     serializarIFMLModel(modeloConParrafosRecuperado);
 
 deepStrictEqual(xmlConParrafosRecuperado, xmlConParrafos);
+
+// Los controles temporales no bloquean el guardado ni se eliminan del lienzo.
+const campo = agregarControl(modelo, "texto", pantalla.id);
+if (!campo.ok || !campo.formulario) throw new Error("No se creó el formulario.");
+const formulario = campo.formulario;
+deepStrictEqual(agregarControl(modelo, "seleccion", pantalla.id, formulario.id).ok, true);
+deepStrictEqual(agregarControl(modelo, "boton", pantalla.id, formulario.id).ok, true);
+deepStrictEqual(agregarControl(modelo, "boton", pantalla.id).ok, true);
+const xmlMixto = serializarIFMLModel(modelo);
+deepStrictEqual(xmlMixto, xmlConParrafos);
+deepStrictEqual(deserializarIFMLModel(xmlMixto), modeloConParrafosRecuperado);
+deepStrictEqual(pantalla.viewElements, [parrafo1, parrafo2, formulario]);
+deepStrictEqual(pantalla.viewElementEvents.length, 1);
+deepStrictEqual(formulario.viewComponentParts.length, 2);
+deepStrictEqual(formulario.viewElementEvents.length, 1);
 
 console.log(
     "Prueba de ida y vuelta con párrafos completada correctamente.",
