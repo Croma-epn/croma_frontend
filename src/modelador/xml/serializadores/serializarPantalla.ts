@@ -1,4 +1,6 @@
 import type { XMLBuilder } from "xmlbuilder2";
+import { BotonCroma } from "../../croma/BotonCroma";
+import { FormularioCroma } from "../../croma/FormularioCroma";
 import type { Pantalla } from "../../metamodelo/croma/Pantalla";
 import { Parrafo } from "../../metamodelo/croma/Parrafo";
 import { serializarNamedElement } from "./serializarNamedElement";
@@ -16,7 +18,8 @@ export function serializarPantalla(
         );
     }
 
-    if (pantalla.viewElementEvents.length > 0) {
+    // En HU07 los botones y formularios con sus controles solo viven en el lienzo.
+    if (pantalla.viewElementEvents.some(evento => !(evento instanceof BotonCroma))) {
         throw new Error(
             `Todavía no se pueden serializar los eventos de ${pantalla.codigo}.`,
         );
@@ -57,6 +60,7 @@ export function serializarPantalla(
 
     // Elementos contenidos
     for (const hijo of pantalla.viewElements) {
+        if (hijo instanceof FormularioCroma) continue;
         if (hijo instanceof Parrafo) {
             serializarParrafo(elemento, hijo);
         } else {
